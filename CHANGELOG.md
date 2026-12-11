@@ -1,9 +1,10 @@
 # Changelog
 
-## Não lançado
+## 0.4.0 — 2026-12-11
 
 - **Fase 11, Lampião em inglês:** painel (com e sem JavaScript), ações, bandeja, `contexto`, servidor MCP, mensagens e `--help` da linha de comando e `exemplo-config` saem em `pt-BR` (padrão) ou `en`. Escolha por `--idioma` (todos os comandos), `LAMPIAO_IDIOMA` ou `idioma = "en"` no topo do `config.toml`, nessa ordem; valor inválido é erro (código 2). O `status.json` ganha `idioma` (opcional; ausente = `pt-BR`) e as chaves das ações não mudam de idioma. Datas `2026-12-11 09:30` e ponto decimal em inglês. Novos: `config.example.en.toml`, `README.en.md` e `docs/img/en/`.
 - Painel: o botão "Esconder" dos ícones só aparece ao passar o mouse ou focar o ícone (em telas de toque fica visível), e selos longos como "WORKTREE DE …" quebram linha dentro da coluna em vez de invadir a janela ao lado. Achados com os 106 projetos reais.
+- Progresso: em `STEPS.md` e `TODO.md`, "blocked" também conta como bloqueado, além de "bloqueado".
 
 ## 0.3.0 — 2026-12-11
 
