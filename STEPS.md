@@ -40,7 +40,7 @@
 - [x] Schema com `saldos` opcional, ações (esgotado, acaba em N dias, aviso, indisponível) e seção Saldos no painel
 - [x] Testes sem rede (socket bloqueado em todos os testes)
 - [x] Prova real com registro manual (consumo e previsão conferidos à mão; conta de API sem variável vira aviso claro); painel com e sem CSS
-## Fase 6 — Empacotamento e documentação
+## Fase 6 — Empacotamento e documentação (concluída)
 - [x] `lampiao atualizar` (coleta e painel numa chamada; `config.caminho` público)
 - [x] `lampiao agendar` (só imprime: PowerShell `Register-ScheduledTask` no Windows, crontab nos demais; intervalo de 5 a 1440 min)
 - [x] `lampiao ocultar` (RF9): `ocultos.txt`, efeito em `coleta.montar`, painel e schema
@@ -48,7 +48,7 @@
 - [x] CI: job `pacote` (wheel, venv limpo, `lampiao atualizar`) no Ubuntu e no Windows
 - [x] README reescrito como guia de uso
 - [x] Prova de instalação limpa local (wheel em venv novo: `--version`, `exemplo-config`, `atualizar`, `ocultar`; `atualizar` via `pythonw` sem console em 44 s)
-- [ ] CI verde com o job `pacote`
+- [x] CI verde com o job `pacote` (Ubuntu e Windows: wheel instalado em venv limpo, versão 0.1.0 e painel gerado)
 ## Fase 7 (opcional) — App de desktop
 ## Fase 8 (opcional) — Ponte com métodos de agente
 
@@ -65,3 +65,4 @@
 - 2026-12-10: Prova da Fase 5 de ponta a ponta com registro manual; corrigida a linha de conta com erro, que tinha uma célula a mais (teste agora compara células com colunas). APIs reais não verificadas: não há chaves nesta máquina.
 - 2026-12-10: Fase 6 implementada (`atualizar`, `agendar`, `ocultar`, pacote 0.1.0, job `pacote` na CI, guia de uso); testes e ruff limpos. Prova de instalação limpa e CI do job `pacote` ainda pendentes.
 - 2026-12-10: Revisão da Fase 6: a linha do `schtasks` impressa pelo `agendar` quebrava quando colada no PowerShell (o `\"` é escape do cmd) e tinha limite de 261 caracteres; trocada por `Register-ScheduledTask` com literais em aspas simples e `pythonw.exe`, conferida montando os objetos no PowerShell sem registrar. Sem console, cada `git` abria uma janela nova e a coleta passava de 3 min; os subprocessos agora usam `CREATE_NO_WINDOW`.
+- 2026-12-10: Fase 6 publicada; CI verde 8 de 8 (testes em 3 sistemas × 2 Pythons, mais o job `pacote` em Ubuntu e Windows).
