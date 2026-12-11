@@ -24,6 +24,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RF11 | `lampiao --version` | Alta | implementado |
 | RF12 | Servidor MCP só leitura via stdio (`lampiao mcp`) com `resumo`, `acoes` e `projeto`, lendo o último `status.json` | Média | implementado (provado com subprocesso e JSON-RPC à mão; ainda sem cliente MCP real) |
 | RF13 | `lampiao contexto [projeto]`: resumo curto em Markdown do último status, para hook de início de sessão de agente (nunca falha, nunca coleta) | Média | implementado |
+| RF14 | Visual de área de trabalho: papel de parede escuro, projetos como ícones (tipo, anel de progresso, selo e forma de estado, linha de estado em texto), janelas de vidro, barra de tarefas fixa com contadores, dica e filtros só com CSS; sem `<script>`, sem recurso externo, conteúdo inteiro e na ordem sem CSS, contraste ≥ 4,5:1, foco visível, uma coluna abaixo de 1100 px, movimento desligado com `prefers-reduced-motion` | Média | implementado |
 
 ### Requisitos não funcionais
 | ID | Requisito | Status |

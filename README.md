@@ -6,16 +6,14 @@ Painel local que mostra **o que precisa de você** nos seus projetos trabalhados
 
 Painel gerado a partir de projetos fictícios (`python docs/demo/gerar_demo.py --fotos` refaz as imagens):
 
-![Painel do Lampião: a seção "Precisa de você" com um alerta crítico de saldo esgotado e avisos de rotina que falhou e saldo acabando](docs/img/acoes-claro.png)
+![Painel do Lampião como área de trabalho escura: projetos como ícones com selos de estado, janela "Precisa de você" à direita e barra de tarefas com os contadores embaixo](docs/img/capa.png)
 
 <details>
-<summary>Mais imagens: tema escuro, projetos, rotinas e saldos, sem CSS</summary>
+<summary>Mais imagens: projetos, saldos e rotinas, sem CSS</summary>
 
-![O mesmo painel no tema escuro do sistema](docs/img/acoes-escuro.png)
+![A mesa de ícones dos projetos (tipo, progresso, estado em texto e forma) e a tabela de detalhes](docs/img/projetos.png)
 
-![Tabela de projetos com branch, alterações não commitadas, barra de progresso e última atividade](docs/img/projetos-claro.png)
-
-![Tabelas de rotinas desta máquina e de saldos por conta, com a previsão de quando cada saldo acaba](docs/img/saldos-claro.png)
+![Janelas de rotinas e de saldos por conta, com medidor de quantos dias restam](docs/img/saldos.png)
 
 ![O painel com o CSS desligado: todo o conteúdo continua legível e na ordem certa](docs/img/sem-css.png)
 

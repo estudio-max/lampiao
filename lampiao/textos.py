@@ -100,3 +100,61 @@ CTX_ANTIGO = " (antigo: rode lampiao atualizar)"
 CTX_SEM_STATUS = "Sem status.json em {caminho}: rode lampiao atualizar."
 CTX_SEM_PROJETO = "Projeto não encontrado no status: {ref}."
 CTX_WORKTREE = "- {pasta}: branch {branch}, {estado}"
+
+# Visual de área de trabalho (Fase 9)
+CONTADOR = {"critica": "CRÍTICO", "aviso": "AVISO", "info": "INFO"}
+BARRA_NADA = "Nada precisa de você"
+FILTRO_LEGENDA = "Mostrar"
+FILTRO_TODOS = "Todos"
+FILTRO_PROBLEMA = "Com problema"
+FILTRO_SUJO = "Git sujo"
+FILTRO_INATIVO = "Inativos"
+DETALHES = "Detalhes"
+TIPO_NOME = {
+    "python": "Projeto Python",
+    "node": "Projeto Node",
+    "php": "Projeto PHP",
+    "android": "Projeto Android",
+    "site": "Site",
+    "docs": "Documentos",
+    "pasta": "Pasta sem git",
+}
+PROGRESSO_ANEL = "{c} de {total} passos concluídos"
+LEITOR_ACAO_UMA = {"critica": "1 ação crítica", "aviso": "1 ação de aviso", "info": "1 ação informativa"}
+LEITOR_ACAO_VARIAS = {
+    "critica": "{n} ações, a mais grave é crítica",
+    "aviso": "{n} ações, a mais grave é de aviso",
+    "info": "{n} ações, todas informativas",
+}
+LEITOR_OK = "Nada pendente"
+LEITOR_CI = "tem CI"
+LEITOR_CALOR = "atividade nas últimas 24 horas"
+LEITOR_SEM_ARQUIVO = "sem arquivo de progresso"
+ESTADO_ERRO = "ERRO"
+ESTADO_PENDENCIA = "PENDÊNCIA"
+ESTADO_SUJO = "GIT SUJO {n}"
+ESTADO_INATIVO = "INATIVO"
+ESTADO_SEM_GIT = "SEM GIT"
+ESTADO_OK = "OK"
+SELO_FRENTE = "{n} À FRENTE"
+SELO_WORKTREE = "WORKTREE DE {nome}"
+SELO_BLOQUEADO_UM = "1 BLOQUEADO"
+SELO_BLOQUEADOS = "{n} BLOQUEADOS"
+FITA_COPIA = "CÓPIA"
+DICA_O_QUE_E = "O que é:"
+DICA_SEM_DESCRICAO = "Sem descrição no README"
+DICA_ESTADO = "Estado:"
+DICA_GIT = "Git:"
+DICA_PROGRESSO = "Progresso:"
+DICA_ACAO = "Ação:"
+DICA_EXPLICA = {
+    "critica": "Há uma ação crítica pendente.",
+    "aviso": "Há uma ação de aviso pendente.",
+    "info": "Há uma informação a ver.",
+    "ok": "Nada precisa de você neste projeto.",
+}
+DICA_INATIVO = "Sem atividade há mais de 30 dias."
+DICA_GIT_SUJO = "{n} não commitadas"
+DICA_GIT_FRENTE = "{n} à frente"
+SALDO_CAMPOS = ("Origem", "Saldo", "Gasto em 30 dias", "Consumo por dia", "Previsão", "Atualizado em")
+SELO_ERRO_ROTINA = "ERRO"

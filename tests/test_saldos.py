@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import UTC, date, datetime
 
 import pytest
@@ -553,6 +554,10 @@ def _pos(html, marca):
     return html.index(marca)
 
 
+def _secao(html, id_):
+    return html[html.index(f'<section id="{id_}"') :].split("</section>")[0]
+
+
 def test_painel_secao_ordem_e_formatacao():
     contas = {
         "Manual <b>": _conta(dias_restantes=20.0),
@@ -565,8 +570,8 @@ def test_painel_secao_ordem_e_formatacao():
     h = painel.gerar(st)
     assert _pos(h, 'id="rotinas"') < _pos(h, 'id="saldos"') < _pos(h, 'id="fontes"')
     assert '<li><a href="#saldos">Saldos</a></li>' in h and '<h2 id="h-saldos">Saldos</h2>' in h
-    assert "<caption>" in h and 'scope="col">Previsão' in h
-    assert '<th scope="row">Manual &lt;b&gt;</th>' in h and "Manual <b>" not in h
+    assert "<dt>Previsão</dt>" in h and "<caption>" not in _secao(h, "saldos")
+    assert "<h3>Manual &lt;b&gt;</h3>" in h and "Manual <b>" not in h
     assert "API anthropic" in h and "registro manual" in h
     assert "1.234,50 USD" in h and "412,80 USD" in h and "13,76 USD" in h
     assert "acaba em cerca de 20 dias (30/12/2026)" in h  # 10/12 + 20 dias, não destacada
@@ -590,9 +595,26 @@ def test_painel_conta_com_erro_e_aviso():
     h = painel.gerar(st)
     assert "Erro: HTTP 401: &lt;script&gt;x&lt;/script&gt;" in h and "<script>" not in h
     assert "conta sem saldo disponível para uso" in h
-    linha = h[_pos(h, 'scope="row">Quebrou') :].split("</tr>")[0]
-    tabela = h[_pos(h, 'id="saldos"') :].split("</table>")[0]
-    assert linha.count("<td") + 1 == tabela.count('scope="col"')  # tantas células quanto colunas
+    cartao = h[_pos(h, "<h3>Quebrou</h3>") :].split("</article>")[0]
+    campos = re.findall(r"<dt>([^<]+)</dt>", cartao)
+    assert campos == ["Origem", "Saldo", "Gasto em 30 dias", "Consumo por dia", "Previsão", "Atualizado em"]
+    assert cartao.count("<dd>") == 6 and "Erro: HTTP 401" in cartao  # cada conta tem seu cartão com os seis campos
+
+
+def test_painel_saldos_medidor_limitado_e_cores():
+    contas = {
+        "Longe": _conta(dias_restantes=400.0),
+        "Zero": _conta(dias_restantes=-5.0),
+        "Perto": _conta(dias_restantes=5.0),
+        "Urgente": _conta(dias_restantes=1.0),
+        "Sem": _conta(dias_restantes=None),
+    }
+    h = painel.gerar(_status(contas))
+    ds = [int(x) for x in re.findall(r'class="medidor [^"]*" style="--d:(-?\d+)"', h)]
+    assert ds == [100, 0, 17, 3, 0] and all(0 <= d <= 100 for d in ds)
+    cls = re.findall(r'class="medidor (m-\w+)"', h)
+    assert cls == ["m-ok", "m-critica", "m-aviso", "m-critica", "m-nenhum"]
+    assert h.count('<article class="conta">') == 5
 
 
 def test_painel_atualizado_em_data_e_hora_de_api():
@@ -604,7 +626,7 @@ def test_painel_sem_saldos_nao_mostra_secao():
     st = _status({})
     del st["saldos"]
     h = painel.gerar(st)
-    assert 'id="saldos"' not in h and "#saldos" not in h
+    assert 'id="saldos"' not in h and 'href="#saldos"' not in h
     assert 'id="saldos"' in painel.gerar(_status({}))  # fonte ligada e sem contas: seção com o aviso
 
 

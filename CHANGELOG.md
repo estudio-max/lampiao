@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **Fase 9, painel como área de trabalho:** o `painel.html` ganha papel de parede escuro, projetos como ícones (tipo, anel de progresso, selos de estado com texto e forma, dica rica e filtros só com CSS), janelas de vidro, saldos em cartões com medidor e barra de tarefas fixa com os contadores. Continua sem JavaScript e sem recurso externo, e inteiro e na ordem sem CSS. As imagens do README foram refeitas.
+
 ## 0.2.0 — 2026-12-11
 
 - **Fase 8, ponte com agentes:** `lampiao mcp` (servidor MCP só leitura via stdio, com `resumo`, `acoes` e `projeto`) e `lampiao contexto` (resumo curto em Markdown para hook de início de sessão) leem o último `status.json`; novos leitores de progresso do Spec Kit (`speckit`) e do Taskmaster (`taskmaster`), que entram na ordem padrão de `progresso_ordem` (quem já tem `progresso_ordem` no config não muda). O `progresso` do status ganha `features` (opcional).

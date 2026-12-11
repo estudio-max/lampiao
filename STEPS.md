@@ -65,6 +65,15 @@
 - [x] Prova com cliente MCP real (SDK oficial `mcp` 2.3.0: negociou 2025-11-25, listou as 3 ferramentas só leitura, chamou cada uma e os erros de argumento); `lampiao contexto` com o status real
 - [ ] Prova dentro do Claude Code (`claude mcp add`) e com o hook `SessionStart` real: fica para o usuário, porque mexe na configuração dele
 
+## Fase 9 — Painel com visual de área de trabalho (concluída)
+- [x] Papel de parede escuro, barra de tarefas fixa (h1, nav, contadores com forma e texto), janelas de vidro e cartões de ação
+- [x] Mesa de ícones por projeto: glifo por tipo (pasta sem git), anel de progresso (`--p`), anel tracejado sem arquivo de progresso, bolinha com a forma da pior gravidade, linha de estado em texto (ERRO, PENDÊNCIA, GIT SUJO n, INATIVO, SEM GIT, OK), engrenagem de CI, fita CÓPIA, ponto de calor, INATIVO dessaturado
+- [x] Ordem: com problema, atividade mais recente, nome, cópias por último (tabela de detalhes na mesma ordem)
+- [x] Dica rica em `:hover`/`:focus-within` e filtros por radios com `:has()`, sem JS
+- [x] Saldos em cartões com medidor semicircular (`--d`); rotinas que falharam com selo ERRO
+- [x] Testes novos em `tests/test_painel.py` e `tests/test_saldos.py`; imagens `capa`, `projetos`, `saldos`, `sem-css` e `bandeja` refeitas
+- [ ] Prova com o teclado e com JS/CSS desligados em navegador de verdade: ver o registro
+
 ## Registro
 - 2026-12-10: Fase 0 criada e publicada em github.com/estudio-max/lampiao (público); primeira CI verde.
 - 2026-12-10: Fase 1 implementada (config, fontes projetos/progresso/worktrees, ações, sanear, contrato v2 com schema, CLI `coletar`); 82 testes passando, ruff limpo.
@@ -84,3 +93,4 @@
 - 2026-12-11: Fase 8 implementada (leitores Spec Kit e Taskmaster, `lampiao contexto`, `lampiao mcp`); testes e ruff limpos. O servidor MCP foi provado só com mensagens JSON-RPC escritas à mão, sem cliente MCP real.
 - 2026-12-11: Prova da Fase 8 com o cliente MCP oficial (Python SDK 2.3.0) e com o `contexto` sobre os 105 projetos reais; corrigido "1 bloqueados". Nenhum projeto local usa Spec Kit ou Taskmaster: esses leitores só foram testados com projetos fictícios.
 - 2026-12-11: Versão 0.2.0 (Fases 7 e 8); a CI passa a conferir a versão lida de `lampiao/__init__.py`.
+- 2026-12-11: Fase 9 implementada (painel como área de trabalho escura só com CSS); testes e ruff limpos. Provado em navegador: dica abaixo do ícone dentro da mesa, filtros por radio, âncora `#projetos`, ordem e texto sem CSS (captura). Não provado: leitor de tela, Firefox e Safari (usam `:has()` e `subgrid`), toque.

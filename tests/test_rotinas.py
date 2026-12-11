@@ -292,7 +292,7 @@ def test_painel_sem_rotinas_nao_mostra_secao():
     st = _status_com_rotinas()
     del st["rotinas"]
     h = painel.gerar(st)
-    assert 'id="rotinas"' not in h and "#rotinas" not in h
+    assert 'id="rotinas"' not in h and 'href="#rotinas"' not in h
 
 
 def test_painel_nunca_mostra_destino_ssh(monkeypatch):

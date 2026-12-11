@@ -235,7 +235,9 @@ def recorte(html, secoes):
     """Cópia do painel mostrando só `secoes` (o headless não rola até âncoras; as seções ficam idênticas)."""
     sel = ",".join(f"#{x}" for x in secoes)
     return html.replace(
-        "</head>", f"<style>header,nav,.pular,footer,main>section:not({sel}){{display:none}}</style></head>"
+        "</head>",
+        f"<style>.barra,.pular,footer,main>section:not({sel}){{display:none}}"
+        f"main{{display:block}}main>section{{margin-bottom:1.25rem}}body{{padding-bottom:1.25rem}}</style></head>",
     )
 
 
@@ -291,17 +293,18 @@ def fotos(html):
         "painel-sem-css.html": re.sub(r"<style>.*?</style>", "", html, flags=re.S),
         "bandeja.html": pagina_bandeja(status),
     }
-    # (página, tema 1=claro 0=escuro, largura x altura, imagem). Celular fica de fora: no Windows o headless
-    # impõe largura mínima de janela e corta o painel, o que não acontece num celular de verdade.
+    # (página, tema 1=claro 0=escuro, largura x altura, imagem). A mesa é sempre escura. Celular fica de fora: no
+    # Windows o headless impõe largura mínima de janela e corta o painel, o que não acontece num celular de verdade.
     quadros = [
-        ("painel.html", 1, "1280,1150", "acoes-claro.png"),
-        ("painel.html", 0, "1280,1150", "acoes-escuro.png"),
-        ("painel-projetos.html", 1, "1280,840", "projetos-claro.png"),
-        ("painel-saldos.html", 1, "1280,730", "saldos-claro.png"),
+        ("painel.html", 0, "1600,1000", "capa.png"),
+        ("painel-projetos.html", 0, "1280,1000", "projetos.png"),
+        ("painel-saldos.html", 0, "1280,880", "saldos.png"),
         ("painel-sem-css.html", 1, "900,1100", "sem-css.png"),
         ("bandeja.html", 1, "700,320", "bandeja.png"),
     ]
     IMG.mkdir(exist_ok=True)
+    for velho in ("acoes-claro", "acoes-escuro", "projetos-claro", "saldos-claro"):
+        (IMG / f"{velho}.png").unlink(missing_ok=True)
     # Pasta temporária que não é apagada ao sair: o Edge devolve o controle antes de terminar de ler a página.
     tmp = tempfile.mkdtemp(prefix="lampiao-fotos-")
     if True:  # noqa: SIM108

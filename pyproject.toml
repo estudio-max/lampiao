@@ -55,3 +55,4 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]  # textos de exemplo longos
+"lampiao/painel.py" = ["E501"]  # CSS e SVG inline em linhas longas
