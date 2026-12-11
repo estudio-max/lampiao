@@ -167,3 +167,9 @@ def test_pasta_atual_ignora_caixa_no_windows(tmp_path, capsys, monkeypatch):
     arq = status_de(tmp_path)
     monkeypatch.chdir(str(tmp_path / "app").swapcase())
     assert "## Lampião — App" in rodar(capsys, "--status", str(arq))[1]
+
+
+@pytest.mark.parametrize("n,txt", [(1, "1 bloqueado"), (2, "2 bloqueados")])
+def test_bloqueados_singular_e_plural(n, txt):
+    p = {"concluido": 1, "pendente": 1, "bloqueado": n, "fonte": "STEPS.md"}
+    assert contexto._progresso(p).endswith(", " + txt)

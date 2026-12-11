@@ -56,13 +56,14 @@
 - [x] Testes sem `pystray` (nunca importado); CI instala `Pillow` só para o desenho
 - [x] README, ARCHITECTURE e CHANGELOG
 - [x] Prova no Windows com o ícone real (pystray: dica e imagem após a coleta, "Atualizar agora" desabilitado durante a coleta, "Sair"; `lampiao-bandeja.exe` sobe por `pythonw` sem console)
-## Fase 8 — Ponte com métodos de agente (implementada; falta a prova com cliente real)
+## Fase 8 — Ponte com métodos de agente (concluída)
 - [x] Leitores de progresso `speckit` (`.specify/` mais `specs/*/tasks.md`, com `features`) e `taskmaster` (`tasks.json` com e sem etiquetas); `progresso_ordem` padrão, exemplo de config, schema e painel
 - [x] `lampiao contexto [projeto] [--config] [--status] [--max]`: Markdown curto do último status, sempre código 0
 - [x] `lampiao mcp [--config] [--status]`: servidor MCP só leitura via stdio (`resumo`, `acoes`, `projeto`)
 - [x] Testes: leitores, contexto, despacho e subprocesso via stdio (sem rede)
 - [x] README (seção "Para agentes"), REQUIREMENTS (RF3, RF12, RF13), ARCHITECTURE e CHANGELOG
-- [ ] Prova com cliente MCP real (Claude Code: `claude mcp add lampiao -- lampiao mcp`) e com o hook `SessionStart`
+- [x] Prova com cliente MCP real (SDK oficial `mcp` 2.3.0: negociou 2025-11-25, listou as 3 ferramentas só leitura, chamou cada uma e os erros de argumento); `lampiao contexto` com o status real
+- [ ] Prova dentro do Claude Code (`claude mcp add`) e com o hook `SessionStart` real: fica para o usuário, porque mexe na configuração dele
 
 ## Registro
 - 2026-12-10: Fase 0 criada e publicada em github.com/estudio-max/lampiao (público); primeira CI verde.
@@ -81,3 +82,4 @@
 - 2026-12-10: Fase 7 implementada (`lampiao bandeja`, extra `desktop`); 236 testes passando, ruff limpo. O ícone real (`pystray`) não foi aberto em nenhuma máquina: só as funções puras e o desenho foram testados.
 - 2026-12-10: Prova da Fase 7 no Windows com pystray real; a dica inicial deixou de dizer "erro" (agora "atualizando…"). Não verificados: a notificação do sistema (não disparada para não incomodar), Linux e macOS.
 - 2026-12-11: Fase 8 implementada (leitores Spec Kit e Taskmaster, `lampiao contexto`, `lampiao mcp`); testes e ruff limpos. O servidor MCP foi provado só com mensagens JSON-RPC escritas à mão, sem cliente MCP real.
+- 2026-12-11: Prova da Fase 8 com o cliente MCP oficial (Python SDK 2.3.0) e com o `contexto` sobre os 105 projetos reais; corrigido "1 bloqueados". Nenhum projeto local usa Spec Kit ou Taskmaster: esses leitores só foram testados com projetos fictícios.

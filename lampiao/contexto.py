@@ -95,7 +95,11 @@ def _progresso(p):
     s = t.CTX_CONCLUIDOS.format(
         c=p["concluido"], total=total, pct=round(100 * p["concluido"] / total), fonte=p["fonte"]
     )
-    return s + (", " + t.CTX_BLOQUEADOS.format(n=p["bloqueado"]) if p["bloqueado"] else "")
+    return s + (
+        ", " + (t.CTX_BLOQUEADO_UM if p["bloqueado"] == 1 else t.CTX_BLOQUEADOS.format(n=p["bloqueado"]))
+        if p["bloqueado"]
+        else ""
+    )
 
 
 def _git(g):
