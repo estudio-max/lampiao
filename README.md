@@ -1,6 +1,6 @@
 # Lampião
 
-Painel local que mostra **o que precisa de você** nos seus projetos trabalhados com agentes de IA: trabalho não salvo, progresso, rotinas que falharam e consumo de créditos. Funciona com qualquer método (`STEPS.md`, OpenSpec, lista de tarefas). Gera um arquivo HTML único e **nunca executa nada**: só lê e sugere.
+Painel local que mostra **o que precisa de você** nos seus projetos trabalhados com agentes de IA: trabalho não salvo, progresso, rotinas que falharam e consumo de créditos. Funciona com qualquer método (`STEPS.md`, OpenSpec, Spec Kit, Taskmaster, lista de tarefas). Gera um arquivo HTML único e **nunca executa nada**: só lê e sugere.
 
 ## Instalação
 
@@ -28,7 +28,7 @@ lampiao atualizar                                        # coleta e gera o paine
 2. `lampiao atualizar` grava `status.json` e `painel.html` na pasta do `config.toml` (use `--pasta` para outra). `--config` escolhe outro arquivo de configuração; a variável `LAMPIAO_CONFIG` também vale.
 3. Abra o `painel.html` no navegador.
 
-O progresso vem, em ordem, de `openspec/` (changes ativas, arquivadas e specs), `STEPS.md`, `TODO.md` ou `TASKS.md`: vale a primeira fonte que existir na pasta do projeto, e a ordem se muda em `progresso_ordem`. Uma change do OpenSpec com todas as tarefas feitas vira a ação "Change pronta para arquivar", que só mostra o comando `openspec archive`.
+O progresso vem, em ordem, de `openspec/` (changes ativas, arquivadas e specs), do Spec Kit (`.specify/` com `specs/*/tasks.md`, uma linha por feature), do Taskmaster (`.taskmaster/tasks/tasks.json`), `STEPS.md`, `TODO.md` ou `TASKS.md`: vale a primeira fonte que existir na pasta do projeto, e a ordem se muda em `progresso_ordem`. Uma change do OpenSpec com todas as tarefas feitas vira a ação "Change pronta para arquivar", que só mostra o comando `openspec archive`.
 
 Os passos também existem separados: `lampiao coletar [--saida status.json]` e `lampiao gerar [--status status.json] [--saida painel.html]`.
 
@@ -68,6 +68,26 @@ O ícone é um círculo na cor da maior gravidade (vermelho, amarelo, azul, verd
 O ícone **substitui o agendamento**: use um ou outro, não os dois.
 
 Para iniciar com o Windows, crie um atalho para `lampiao-bandeja.exe` (sem console) em `shell:startup`. Nos demais sistemas, use o autostart da área de trabalho. No Linux, o ícone depende do suporte do ambiente gráfico (AppIndicator ou XEmbed). Sem o extra instalado, o comando sai com código 5 e mostra como instalar.
+
+## Para agentes (MCP e contexto)
+
+Dois jeitos de o seu agente saber o que precisa de atenção. Os dois **só leem** o último `lampiao atualizar` (não coletam, não executam nada, não gravam); mantenha o `atualizar` agendado (ou a bandeja aberta) para os dados não envelhecerem.
+
+**Servidor MCP (só leitura, via stdio).** No Claude Code:
+
+```
+claude mcp add lampiao -- lampiao mcp
+```
+
+Em outros clientes, a configuração é, em geral, `{"command": "lampiao", "args": ["mcp"]}`. Use `--config` ou `--status` em `args` se o `config.toml` ou o `status.json` não estiverem no lugar padrão. As ferramentas são `resumo` (visão geral), `acoes` (filtro opcional por `gravidade` e `projeto`) e `projeto` (progresso, git, ações e worktrees de um projeto, pelo `id`).
+
+**Contexto no início da sessão.** `lampiao contexto [projeto] [--max 8]` imprime um Markdown curto (até cerca de 2000 caracteres): sem `projeto`, usa o projeto da pasta atual; fora de qualquer projeto, mostra a visão geral. Com status ausente ou inválido, escreve um aviso no stderr e sai com código 0, para nunca travar uma sessão. No Claude Code, como hook em `settings.json`:
+
+```
+"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "lampiao contexto"}]}]}
+```
+
+Para outros agentes, uma linha no `AGENTS.md`: "Ao começar, rode `lampiao contexto` e leve em conta o que precisa de atenção."
 
 ## Fontes opcionais
 
@@ -126,6 +146,8 @@ recarga = 20.00   # opcional: recarregado nessa data, antes de anotar o saldo
 | 2 | erro de configuração ou de uso (config ausente ou inválido, argumento inválido) |
 | 3 | a verificação de segredos barrou a gravação |
 | 4 | status ausente, inválido, fora do contrato v2 ou malformado (`gerar`) |
+
+`lampiao contexto` e `lampiao mcp` não seguem esta tabela: leem o status sem nunca falhar (código 0, avisos no stderr), para não travar a sessão do agente.
 
 ## Contrato do `status.json`
 

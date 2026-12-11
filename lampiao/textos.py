@@ -75,3 +75,27 @@ BANDEJA_FALTA_DESKTOP = (
     "ou, a partir do repositório:\n"
     '  python -m pip install "lampiao[desktop]"\n'
 )
+
+# Contexto para agentes (lampiao contexto e servidor MCP)
+CTX_TITULO_GERAL = "## Lampião — visão geral"
+CTX_TITULO_PROJETO = "## Lampião — {nome}"
+CTX_SECAO_ACOES = "### Precisa de você"
+CTX_SECAO_WORKTREES = "### Worktrees"
+CTX_NADA_PROJETO = "Nada precisa de você neste projeto."
+CTX_NADA_GERAL = "Nada precisa de você agora."
+CTX_CONTAGEM = "{n} ações: {criticas} críticas, {avisos} avisos, {infos} informações."
+CTX_E_MAIS = "… e mais {n}."
+CTX_GIT = "git: {partes}"
+CTX_BRANCH = "branch {nome}"
+CTX_SUJO_UM = "1 arquivo não commitado"
+CTX_SUJO_VARIOS = "{n} arquivos não commitados"
+CTX_FRENTE_UM = "1 commit à frente"
+CTX_FRENTE_VARIOS = "{n} commits à frente"
+CTX_PROGRESSO = "progresso: {texto}"
+CTX_CONCLUIDOS = "{c} de {total} concluídos ({pct}%), fonte: {fonte}"
+CTX_BLOQUEADOS = "{n} bloqueados"
+CTX_STATUS_DE = "Status de {quando}"
+CTX_ANTIGO = " (antigo: rode lampiao atualizar)"
+CTX_SEM_STATUS = "Sem status.json em {caminho}: rode lampiao atualizar."
+CTX_SEM_PROJETO = "Projeto não encontrado no status: {ref}."
+CTX_WORKTREE = "- {pasta}: branch {branch}, {estado}"

@@ -34,7 +34,7 @@ def cfg_para(raiz, **extra):
         "raizes": [Path(raiz)],
         "ignorar": ["node_modules", ".venv", "__pycache__"],
         "fontes": ["projetos", "progresso", "worktrees"],
-        "progresso_ordem": ["openspec", "STEPS.md", "TODO.md", "TASKS.md"],
+        "progresso_ordem": ["openspec", "speckit", "taskmaster", "STEPS.md", "TODO.md", "TASKS.md"],
         "sufixos_copia": [],
         "projetos": {},
         "rotinas": {"locais": True, "filtro": [], "ssh": []},

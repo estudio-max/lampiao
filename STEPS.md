@@ -56,7 +56,13 @@
 - [x] Testes sem `pystray` (nunca importado); CI instala `Pillow` só para o desenho
 - [x] README, ARCHITECTURE e CHANGELOG
 - [x] Prova no Windows com o ícone real (pystray: dica e imagem após a coleta, "Atualizar agora" desabilitado durante a coleta, "Sair"; `lampiao-bandeja.exe` sobe por `pythonw` sem console)
-## Fase 8 (opcional) — Ponte com métodos de agente
+## Fase 8 — Ponte com métodos de agente (implementada; falta a prova com cliente real)
+- [x] Leitores de progresso `speckit` (`.specify/` mais `specs/*/tasks.md`, com `features`) e `taskmaster` (`tasks.json` com e sem etiquetas); `progresso_ordem` padrão, exemplo de config, schema e painel
+- [x] `lampiao contexto [projeto] [--config] [--status] [--max]`: Markdown curto do último status, sempre código 0
+- [x] `lampiao mcp [--config] [--status]`: servidor MCP só leitura via stdio (`resumo`, `acoes`, `projeto`)
+- [x] Testes: leitores, contexto, despacho e subprocesso via stdio (sem rede)
+- [x] README (seção "Para agentes"), REQUIREMENTS (RF3, RF12, RF13), ARCHITECTURE e CHANGELOG
+- [ ] Prova com cliente MCP real (Claude Code: `claude mcp add lampiao -- lampiao mcp`) e com o hook `SessionStart`
 
 ## Registro
 - 2026-12-10: Fase 0 criada e publicada em github.com/estudio-max/lampiao (público); primeira CI verde.
@@ -74,3 +80,4 @@
 - 2026-12-10: Fase 6 publicada; CI verde 8 de 8 (testes em 3 sistemas × 2 Pythons, mais o job `pacote` em Ubuntu e Windows).
 - 2026-12-10: Fase 7 implementada (`lampiao bandeja`, extra `desktop`); 236 testes passando, ruff limpo. O ícone real (`pystray`) não foi aberto em nenhuma máquina: só as funções puras e o desenho foram testados.
 - 2026-12-10: Prova da Fase 7 no Windows com pystray real; a dica inicial deixou de dizer "erro" (agora "atualizando…"). Não verificados: a notificação do sistema (não disparada para não incomodar), Linux e macOS.
+- 2026-12-11: Fase 8 implementada (leitores Spec Kit e Taskmaster, `lampiao contexto`, `lampiao mcp`); testes e ruff limpos. O servidor MCP foi provado só com mensagens JSON-RPC escritas à mão, sem cliente MCP real.

@@ -15,7 +15,7 @@ def test_padroes(tmp_path):
     assert cfg["raizes"][0].name == "projetos" and "~" not in str(cfg["raizes"][0])
     assert cfg["ignorar"] == ["node_modules", ".venv", "__pycache__"]
     assert cfg["fontes"] == ["projetos", "progresso", "worktrees"]
-    assert cfg["progresso_ordem"] == ["openspec", "STEPS.md", "TODO.md", "TASKS.md"]
+    assert cfg["progresso_ordem"] == ["openspec", "speckit", "taskmaster", "STEPS.md", "TODO.md", "TASKS.md"]
     assert cfg["sufixos_copia"] == [] and cfg["projetos"] == {}
 
 

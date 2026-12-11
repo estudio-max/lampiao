@@ -6,7 +6,7 @@ import sys
 from importlib import resources
 from pathlib import Path
 
-from lampiao import __version__, agendar, bandeja, coleta, config, painel, sanear
+from lampiao import __version__, agendar, bandeja, coleta, config, contexto, mcp, painel, sanear
 
 
 def _coletar_e_gravar(config_arg, saida, imprimir=True):
@@ -126,6 +126,15 @@ def _bandeja(args):
     return bandeja.executar(args)
 
 
+def _contexto(args):
+    return contexto.executar(args)
+
+
+def _mcp(args):
+    pasta = config.caminho(args.config).parent
+    return mcp.executar(args, Path(args.status) if args.status else pasta / "status.json")
+
+
 def _exemplo_config(_args):
     texto = resources.files("lampiao").joinpath("config.exemplo.toml").read_text(encoding="utf-8")
     print(texto, end="")
@@ -167,6 +176,16 @@ def main(argv=None):
     ba = sub.add_parser("bandeja", help="ícone na bandeja do sistema que atualiza e avisa (extra desktop)")
     bandeja.argumentos(ba)
     ba.set_defaults(func=_bandeja)
+    cx = sub.add_parser("contexto", help="resumo curto do último status, para agentes (não coleta)")
+    cx.add_argument("projeto", nargs="?", help="id ou nome do projeto (padrão: o da pasta atual; senão, visão geral)")
+    cx.add_argument("--config", help="caminho do config.toml")
+    cx.add_argument("--status", help="status.json a ler (padrão: o da pasta do config.toml)")
+    cx.add_argument("--max", type=int, default=contexto.MAX_PADRAO, help="máximo de ações listadas (padrão: 8)")
+    cx.set_defaults(func=_contexto)
+    mc = sub.add_parser("mcp", help="servidor MCP só leitura via stdio (dados do último atualizar)")
+    mc.add_argument("--config", help="caminho do config.toml")
+    mc.add_argument("--status", help="status.json a ler (padrão: o da pasta do config.toml)")
+    mc.set_defaults(func=_mcp)
     e = sub.add_parser("exemplo-config", help="imprime um config.toml de exemplo comentado")
     e.set_defaults(func=_exemplo_config)
     args = p.parse_args(argv)

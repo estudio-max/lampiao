@@ -13,7 +13,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 |---|---|---|---|
 | RF1 | Ler a configuração do usuário (`config.toml`): raízes de projetos, fontes ligadas, provedores, limiares, ocultos | Alta | implementado |
 | RF2 | Inventariar projetos nas raízes: git (branch, sujo, à frente), descrição, atividade | Alta | implementado |
-| RF3 | Ler progresso de `STEPS.md`, `TODO.md`/`TASKS.md` e OpenSpec (`openspec/changes/*/tasks.md`), informando a fonte | Alta | implementado (STEPS, TODO/TASKS e OpenSpec) |
+| RF3 | Ler progresso de `STEPS.md`, `TODO.md`/`TASKS.md`, OpenSpec (`openspec/changes/*/tasks.md`), Spec Kit (`specs/*/tasks.md`) e Taskmaster (`.taskmaster/tasks/tasks.json`), informando a fonte | Alta | implementado (STEPS, TODO/TASKS, OpenSpec, Spec Kit e Taskmaster) |
 | RF4 | Auditar worktrees: trabalho não salvo, commits só locais, mesclada, enviada e não mesclada | Alta | implementado |
 | RF5 | Ler rotinas: cron local, Agendador do Windows, cron remoto por SSH (um comando por coleta) | Média | implementado (cron não registra resultado: só o Windows aponta falha) |
 | RF6 | Ler saldos/gasto de provedores por API ou registro manual, com consumo e previsão | Média | implementado (as APIs da Anthropic e da OpenAI dão o gasto dos últimos 30 dias, não o saldo; OpenRouter e DeepSeek dão o saldo; APIs testadas só com respostas de exemplo) |
@@ -22,6 +22,8 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RF9 | Ocultar projeto/alerta sem apagar (`lampiao ocultar <item>`; item = chave da ação ou id do projeto) | Média | implementado |
 | RF10 | `lampiao agendar` imprime o comando para cron/launchd/Agendador, sem criar nada sozinho | Baixa | implementado (PowerShell `Register-ScheduledTask` no Windows, crontab nos demais, inclusive macOS) |
 | RF11 | `lampiao --version` | Alta | implementado |
+| RF12 | Servidor MCP só leitura via stdio (`lampiao mcp`) com `resumo`, `acoes` e `projeto`, lendo o último `status.json` | Média | implementado (provado com subprocesso e JSON-RPC à mão; ainda sem cliente MCP real) |
+| RF13 | `lampiao contexto [projeto]`: resumo curto em Markdown do último status, para hook de início de sessão de agente (nunca falha, nunca coleta) | Média | implementado |
 
 ### Requisitos não funcionais
 | ID | Requisito | Status |

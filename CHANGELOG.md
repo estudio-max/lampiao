@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- **Fase 8, ponte com agentes:** `lampiao mcp` (servidor MCP só leitura via stdio, com `resumo`, `acoes` e `projeto`) e `lampiao contexto` (resumo curto em Markdown para hook de início de sessão) leem o último `status.json`; novos leitores de progresso do Spec Kit (`speckit`) e do Taskmaster (`taskmaster`), que entram na ordem padrão de `progresso_ordem` (quem já tem `progresso_ordem` no config não muda). O `progresso` do status ganha `features` (opcional).
 - **Fase 7, bandeja:** `lampiao bandeja` (ou `lampiao-bandeja`) mostra na bandeja do sistema um ícone com a maior gravidade e o número de ações, atualiza sozinho, abre o painel e avisa quando surge uma ação crítica nova. Exige o extra opcional `lampiao[desktop]` (`pystray` e `Pillow`); o núcleo continua sem dependências.
 
 ## 0.1.0 — 2026-12-10

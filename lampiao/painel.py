@@ -86,7 +86,7 @@ def _progresso(p):
     s += f'<br><progress value="{p["concluido"]}" max="{total}">{pct}%</progress>'
     ch = [
         f"<li>{_e(c['nome'])}: {c['concluido']} de {c['concluido'] + c['pendente']}</li>"
-        for c in p.get("changes_ativas", [])
+        for c in p.get("changes_ativas", []) + p.get("features", [])
     ]
     extra = []
     if p.get("changes_arquivadas"):
