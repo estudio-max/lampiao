@@ -25,7 +25,7 @@ jobs:
           node-version: "22"
       - run: python -m pip install -e . pytest ruff jsonschema Pillow
       - run: node --check lampiao/painel.js
-      - run: node --test tests/js/
+      - run: node --test tests/js/*.test.js
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m pytest -q

@@ -78,7 +78,7 @@ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
 .barra nav a:hover{background:rgba(255,255,255,.16)}
 .contadores{order:2;margin:0 0 0 auto;white-space:nowrap;display:flex;flex-wrap:wrap;align-items:center}
 .contadores .selo{margin-bottom:0}
-.barra header>.mut{order:3;margin:0;font-size:.78rem;white-space:nowrap}
+.barra header>.mut{order:3;margin:0;font-size:.78rem;line-height:1.25;max-width:19rem}
 /* grade da área de trabalho: a ordem do HTML não muda, só as áreas */
 main{display:grid;gap:1.25rem;max-width:105rem;margin:0 auto;grid-template-columns:minmax(0,1fr) 34rem;
 grid-template-areas:". acoes" ". saldos" ". rotinas" ". ." "worktrees worktrees" "ocultos ocultos" "fontes fontes";
