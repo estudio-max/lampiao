@@ -3,6 +3,7 @@
 import os
 import re
 import unicodedata
+from datetime import datetime
 
 ORDEM = {"critica": 0, "aviso": 1, "info": 2}
 
@@ -23,6 +24,13 @@ def _pl(n, um, varios):
 
 def _norm(c):
     return os.path.normcase(os.path.normpath(str(c))) if c else None
+
+
+def _data(iso):
+    try:
+        return datetime.fromisoformat(iso).strftime("%d/%m/%Y %H:%M")
+    except (TypeError, ValueError):
+        return str(iso)
 
 
 def _tit_a(n):
@@ -67,6 +75,41 @@ def derivar(status, cfg=None):
                 "fontes",
                 "Rode lampiao coletar de novo; se persistir, confira a configuração (config.toml) e a mensagem acima.",
                 chave("fonte-erro", nome),
+            )
+
+    rot = status.get("rotinas") if isinstance(status.get("rotinas"), dict) else {}
+    for origem, r in rot.items():
+        if not isinstance(r, dict):
+            continue
+        local = origem == "local"
+        if r.get("erro"):
+            add(
+                "aviso",
+                f"Rotinas indisponíveis: {origem}",
+                r["erro"],
+                None,
+                "rotinas",
+                "Confira se o Agendador de Tarefas (Windows) ou o crontab (Linux/macOS) está acessível."
+                if local
+                else "Confira se ssh com chave funciona sem senha para esse servidor (BatchMode) "
+                "e se o crontab existe.",
+                chave("rotinas-erro", origem),
+            )
+        for i in r.get("itens") or []:
+            if not i.get("falhou"):
+                continue
+            nome, res = i.get("nome", ""), i.get("resultado", "")
+            quando = i.get("ultima_execucao")
+            add(
+                "aviso",
+                f"Rotina falhou: {nome}" if local else f"Rotina falhou em {origem}: {nome}",
+                f"Última execução em {_data(quando)} terminou com {res}." if quando else f"Terminou com {res}.",
+                None,
+                "rotinas",
+                f"Abra o Agendador de Tarefas, veja o Histórico de {nome} e rode o comando à mão para ver o erro."
+                if local
+                else f"Veja o log da rotina {nome} em {origem} e rode o comando à mão para ver o erro.",
+                chave("rotina-falhou", origem, nome),
             )
 
     projetos = status.get("projetos")

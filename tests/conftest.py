@@ -36,6 +36,7 @@ def cfg_para(raiz, **extra):
         "progresso_ordem": ["openspec", "STEPS.md", "TODO.md", "TASKS.md"],
         "sufixos_copia": [],
         "projetos": {},
+        "rotinas": {"locais": True, "filtro": [], "ssh": []},
     }
     cfg.update(extra)
     return cfg

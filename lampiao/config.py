@@ -4,10 +4,10 @@ import os
 import tomllib
 from pathlib import Path
 
-FONTES = ("projetos", "progresso", "worktrees")
+FONTES = ("projetos", "progresso", "worktrees", "rotinas")
 PADROES = {
     "ignorar": ["node_modules", ".venv", "__pycache__"],
-    "fontes": list(FONTES),
+    "fontes": ["projetos", "progresso", "worktrees"],  # rotinas é opt-in
     "progresso_ordem": ["openspec", "STEPS.md", "TODO.md", "TASKS.md"],
     "sufixos_copia": [],
 }
@@ -30,6 +30,34 @@ def _lista_de_texto(bruto, chave):
     if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
         raise ErroConfig(f"'{chave}' deve ser uma lista de textos.")
     return v
+
+
+def _rotinas(r):
+    if not isinstance(r, dict):
+        raise ErroConfig("'rotinas' deve ser uma tabela: [rotinas].")
+    locais = r.get("locais", True)
+    if not isinstance(locais, bool):
+        raise ErroConfig("'locais' de [rotinas] deve ser verdadeiro ou falso (true/false).")
+    filtro = r.get("filtro", [])
+    if not isinstance(filtro, list) or not all(isinstance(x, str) for x in filtro):
+        raise ErroConfig("'filtro' de [rotinas] deve ser uma lista de textos.")
+    brutos = r.get("ssh", [])
+    if not isinstance(brutos, list) or not all(isinstance(x, dict) for x in brutos):
+        raise ErroConfig("'ssh' de [rotinas] deve ser uma lista de tabelas: [[rotinas.ssh]].")
+    ssh, nomes = [], set()
+    for s in brutos:
+        nome, destino = s.get("nome"), s.get("destino")
+        if not isinstance(nome, str) or not nome.strip():
+            raise ErroConfig("Cada [[rotinas.ssh]] precisa de 'nome' (texto não vazio).")
+        if not isinstance(destino, str) or not destino.strip():
+            raise ErroConfig(f"[[rotinas.ssh]] '{nome}': 'destino' deve ser um texto não vazio.")
+        if destino.startswith("-"):
+            raise ErroConfig(f"[[rotinas.ssh]] '{nome}': 'destino' não pode começar com '-'.")
+        if nome in nomes:
+            raise ErroConfig(f"Nome repetido em [[rotinas.ssh]]: {nome}.")
+        nomes.add(nome)
+        ssh.append({"nome": nome, "destino": destino})
+    return {"locais": locais, "filtro": filtro, "ssh": ssh}
 
 
 def carregar(caminho=None):
@@ -71,4 +99,5 @@ def carregar(caminho=None):
         if not isinstance(v.get("descricao", ""), str):
             raise ErroConfig(f"'descricao' de [projetos.{pid}] deve ser um texto.")
     cfg["projetos"] = projetos
+    cfg["rotinas"] = _rotinas(bruto.get("rotinas", {}))
     return cfg

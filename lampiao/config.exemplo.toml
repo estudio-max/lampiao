@@ -7,8 +7,9 @@ raizes = ["~/projetos"]
 # Nomes de pasta que nunca viram projeto. Pastas ocultas (começam com ponto) também são puladas.
 ignorar = ["node_modules", ".venv", "__pycache__"]
 
-# Fontes ligadas: "projetos" (inventário e git), "progresso" (STEPS.md, TODO.md...), "worktrees".
-# "progresso" e "worktrees" precisam de "projetos".
+# Fontes ligadas: "projetos" (inventário e git), "progresso" (STEPS.md, TODO.md...), "worktrees", "rotinas".
+# "progresso" e "worktrees" precisam de "projetos". "rotinas" é opcional (não está ligada por padrão)
+# e não depende de "projetos": para usá-la, acrescente "rotinas" à lista abaixo.
 fontes = ["projetos", "progresso", "worktrees"]
 
 # Fontes de progresso, da mais importante à menos: vale a primeira que existir na pasta do projeto.
@@ -22,3 +23,15 @@ sufixos_copia = []
 # Descrição manual de um projeto; vence a extraída do README. A chave é o nome da pasta.
 # [projetos.meu-app]
 # descricao = "Aplicativo de exemplo para controle de tarefas."
+
+# Rotinas agendadas (fonte "rotinas"). No Windows lê o Agendador de Tarefas (fora de \Microsoft\);
+# no Linux/macOS lê "crontab -l". O cron não registra resultado, então só o Windows aponta falha.
+# [rotinas]
+# locais = true            # ler as rotinas desta máquina (padrão: true)
+# filtro = ["backup"]      # se não vazia, só entram rotinas cujo nome ou comando contenha um destes textos
+#
+# Servidores remotos: roda um único "crontab -l" por servidor e por coleta, com BatchMode=yes
+# (precisa de chave SSH já configurada; nunca pede senha). O painel mostra só o "nome", nunca o "destino".
+# [[rotinas.ssh]]
+# nome = "servidor-a"
+# destino = "usuario@servidor-a.exemplo"

@@ -27,6 +27,11 @@
 - [x] Testes: estrutura, hierarquia de títulos, leitura sem CSS, escape, status vazio, sem recursos externos, CLI
 - [x] Prova manual no navegador: com CSS, sem CSS e sem JS (105 projetos reais), teclado e contraste AA medido
 ## Fase 4 — Rotinas (cron, Agendador do Windows, SSH)
+- [x] Config `[rotinas]` (`locais`, `filtro`, `[[rotinas.ssh]]`), fonte `rotinas` opt-in
+- [x] Fonte `rotinas.py`: Agendador do Windows (PowerShell), `crontab -l` local e por SSH (BatchMode, um por servidor), runner injetável
+- [x] Schema com `rotinas` opcional, ações "Rotina falhou" e "Rotinas indisponíveis", seção Rotinas no painel
+- [x] Testes com amostras e runner falso (sem tocar no Agendador nem em SSH)
+- [ ] Prova com o Agendador real desta máquina
 ## Fase 5 — Saldos
 ## Fase 6 — Empacotamento e documentação
 ## Fase 7 (opcional) — App de desktop
@@ -39,3 +44,4 @@
 - 2026-12-10: Fase 3 implementada (`painel.py`, `textos.py`, `lampiao gerar`); 92 testes passando, ruff limpo.
 - 2026-12-10: Prova manual da Fase 3 com os projetos reais: conteúdo completo e na ordem sem CSS (o painel não tem JS), foco visível, contraste ≥ 6,7:1. Corrigidos o selo colado no título sem CSS, `gerar` com status incompleto (código 4) e a data da última atividade.
 - 2026-12-10: Fase 3 publicada; CI verde 6 de 6 (Ubuntu, Windows, macOS × Python 3.11 e 3.13).
+- 2026-12-10: Fase 4 implementada (fonte `rotinas`: Agendador do Windows, cron local e por SSH; ações e painel); 128 testes passando, ruff limpo. Falta a prova com o Agendador real.

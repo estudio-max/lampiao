@@ -35,6 +35,17 @@
         }
       }
     },
+    "rotinas": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["erro", "itens"],
+        "properties": {
+          "erro": { "type": ["string", "null"] },
+          "itens": { "type": "array", "items": { "$ref": "#/$defs/item_rotina" } }
+        }
+      }
+    },
     "acoes": { "type": "array", "items": { "$ref": "#/$defs/acao" } }
   },
   "$defs": {
@@ -109,6 +120,19 @@
         "comando": { "type": "string" },
         "orientacao": { "type": "string" },
         "principal": { "type": "boolean" }
+      }
+    },
+    "item_rotina": {
+      "type": "object",
+      "required": ["nome", "agenda", "comando", "ultima_execucao", "proxima_execucao", "resultado", "falhou"],
+      "properties": {
+        "nome": { "type": "string" },
+        "agenda": { "type": ["string", "null"] },
+        "comando": { "type": "string" },
+        "ultima_execucao": { "type": ["string", "null"] },
+        "proxima_execucao": { "type": ["string", "null"] },
+        "resultado": { "type": "string" },
+        "falhou": { "type": "boolean" }
       }
     },
     "acao": {

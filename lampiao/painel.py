@@ -149,6 +149,34 @@ def _worktrees(status):
     return "".join(h) + "</section>"
 
 
+def _quando_ou_traco(iso):
+    return _quando(iso) or t.SEM_VALOR
+
+
+def _rotinas(status):
+    h = [f'<section id="rotinas" aria-labelledby="h-rotinas"><h2 id="h-rotinas">{t.SECAO_ROTINAS}</h2>']
+    for origem, r in status["rotinas"].items():
+        nome = t.ORIGEM_LOCAL if origem == "local" else origem
+        h.append(f"<h3>{_e(nome)}</h3>")
+        if r.get("erro"):
+            h.append(f"<p>{_e(r['erro'])}</p>")
+        if not r.get("itens"):
+            if not r.get("erro"):
+                h.append(f"<p>{t.VAZIO_ROTINAS}</p>")
+            continue
+        linhas = []
+        for i in r["itens"]:
+            res = _e(i["resultado"])
+            res = f"<strong>{res}</strong>" if i["falhou"] else res
+            linhas.append(
+                f'<tr><th scope="row">{_e(i["nome"])}</th><td>{_e(i["agenda"] or t.SEM_VALOR)}</td>'
+                f"<td>{_quando_ou_traco(i['ultima_execucao'])}</td><td>{_quando_ou_traco(i['proxima_execucao'])}</td>"
+                f"<td>{res}</td><td><code>{_e(i['comando'])}</code></td></tr>"
+            )
+        h.append(_tabela(t.LEGENDA_ROTINAS.format(nome=nome), t.COLUNAS_ROTINAS, linhas))
+    return "".join(h) + "</section>"
+
+
 def _fontes(status):
     li = []
     for n, v in status.get("fontes", {}).items():
@@ -166,10 +194,13 @@ def gerar(status):
         f'<p class="mut">Gerado em <time datetime="{_e(gerado)}">{_e(_data(gerado))}</time> · '
         f"versão {_e(status.get('lampiao', ''))} · coleta em {_e(status.get('duracao_s', 0))} s</p>"
     )
+    tem_rotinas = "rotinas" in status
+    rot = _rotinas(status) if tem_rotinas else ""
     secoes = (
         ("acoes", t.SECAO_ACOES),
         ("projetos", t.SECAO_PROJETOS),
         ("worktrees", t.SECAO_WORKTREES),
+        *((("rotinas", t.SECAO_ROTINAS),) if tem_rotinas else ()),
         ("fontes", t.SECAO_FONTES),
     )
     nav = "".join(f'<li><a href="#{i}">{r}</a></li>' for i, r in secoes)
@@ -180,7 +211,7 @@ def gerar(status):
         f'<a class="pular" href="#conteudo">{t.PULAR}</a>'
         f"<header><h1>Lampião</h1>{topo}</header>"
         f'<nav aria-label="{t.NAV}"><ul>{nav}</ul></nav>'
-        f'<main id="conteudo">{_acoes(status, ids)}{_projetos(status)}{_worktrees(status)}{_fontes(status)}</main>'
+        f'<main id="conteudo">{_acoes(status, ids)}{_projetos(status)}{_worktrees(status)}{rot}{_fontes(status)}</main>'
         f'<footer><p>{t.RODAPE} <a href="https://github.com/estudio-max/lampiao">github.com/estudio-max/lampiao</a>'
         "</p></footer>"
         "</body></html>\n"

@@ -19,6 +19,20 @@ def test_padroes(tmp_path):
     assert cfg["sufixos_copia"] == [] and cfg["projetos"] == {}
 
 
+def test_rotinas_padroes_e_valores(tmp_path):
+    cfg = config.carregar(toml(tmp_path, 'raizes = ["x"]\n'))
+    assert cfg["rotinas"] == {"locais": True, "filtro": [], "ssh": []}
+    assert "rotinas" not in cfg["fontes"]
+    cfg = config.carregar(
+        toml(
+            tmp_path,
+            'raizes = ["x"]\nfontes = ["rotinas"]\n[rotinas]\nlocais = false\nfiltro = ["bk"]\n'
+            '[[rotinas.ssh]]\nnome = "srv"\ndestino = "u@h"\n',
+        )
+    )
+    assert cfg["rotinas"] == {"locais": False, "filtro": ["bk"], "ssh": [{"nome": "srv", "destino": "u@h"}]}
+
+
 def test_descricao_manual(tmp_path):
     cfg = config.carregar(toml(tmp_path, 'raizes = ["x"]\n[projetos.app-a]\ndescricao = "Texto manual aqui."\n'))
     assert cfg["projetos"] == {"app-a": {"descricao": "Texto manual aqui."}}
@@ -49,7 +63,18 @@ def test_ordem_de_busca_argumento_ambiente_padrao(tmp_path, monkeypatch):
         ("raizes = []", "'raizes' é obrigatória"),
         ('raizes = "x"', "lista de textos"),
         ('raizes = ["x"]\nignorar = 3', "'ignorar'"),
-        ('raizes = ["x"]\nfontes = ["projetos", "rotinas"]', "Fonte desconhecida"),
+        ('raizes = ["x"]\nfontes = ["projetos", "cron"]', "Fonte desconhecida"),
+        ('raizes = ["x"]\nrotinas = 1', "'rotinas'"),
+        ('raizes = ["x"]\n[rotinas]\nlocais = "sim"', "'locais'"),
+        ('raizes = ["x"]\n[rotinas]\nfiltro = "a"', "'filtro'"),
+        ('raizes = ["x"]\n[rotinas]\nssh = ["a"]', "'ssh'"),
+        ('raizes = ["x"]\n[[rotinas.ssh]]\nnome = "a"', "'destino'"),
+        ('raizes = ["x"]\n[[rotinas.ssh]]\ndestino = "h"', "'nome'"),
+        ('raizes = ["x"]\n[[rotinas.ssh]]\nnome = "a"\ndestino = "-oProxyCommand=x"', "não pode começar com"),
+        (
+            'raizes = ["x"]\n[[rotinas.ssh]]\nnome = "a"\ndestino = "h"\n[[rotinas.ssh]]\nnome = "a"\ndestino = "i"',
+            "repetido",
+        ),
         ('raizes = ["x"]\nfontes = ["worktrees"]', "'projetos' é obrigatória"),
         ('raizes = ["x"]\nprogresso_ordem = ["LEIAME.md"]', "progresso_ordem"),
         ('raizes = ["x"]\nprojetos = 1', "'projetos'"),
