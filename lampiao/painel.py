@@ -216,7 +216,7 @@ def _saldos(status):
         origem = t.ORIGEM_API.format(provedor=s["provedor"]) if s["origem"] == "api" else t.ORIGEM_MANUAL
         cabeca = f'<tr><th scope="row">{_e(nome)}</th><td>{_e(origem)}</td>'
         if s["erro"]:
-            vazios = f"<td>{t.SEM_VALOR}</td>" * 4
+            vazios = f"<td>{t.SEM_VALOR}</td>" * 3  # gasto, consumo, previsão; a última é "atualizado em"
             linhas.append(
                 f"{cabeca}<td>{_e(t.ERRO_SALDO.format(erro=s['erro']))}</td>{vazios}<td>{t.SEM_VALOR}</td></tr>"
             )

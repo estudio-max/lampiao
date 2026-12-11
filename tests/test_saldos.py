@@ -591,7 +591,8 @@ def test_painel_conta_com_erro_e_aviso():
     assert "Erro: HTTP 401: &lt;script&gt;x&lt;/script&gt;" in h and "<script>" not in h
     assert "conta sem saldo disponível para uso" in h
     linha = h[_pos(h, 'scope="row">Quebrou') :].split("</tr>")[0]
-    assert linha.count("—") == 5
+    tabela = h[_pos(h, 'id="saldos"') :].split("</table>")[0]
+    assert linha.count("<td") + 1 == tabela.count('scope="col"')  # tantas células quanto colunas
 
 
 def test_painel_atualizado_em_data_e_hora_de_api():

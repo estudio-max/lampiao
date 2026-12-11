@@ -32,14 +32,14 @@
 - [x] Schema com `rotinas` opcional, ações "Rotina falhou" e "Rotinas indisponíveis", seção Rotinas no painel
 - [x] Testes com amostras e runner falso (sem tocar no Agendador nem em SSH)
 - [x] Prova com o Agendador real desta máquina (36 tarefas em 3,5 s; com filtro, 6 rotinas próprias e a falha real apontada); painel conferido com e sem CSS
-## Fase 5 — Saldos (RF6)
+## Fase 5 — Saldos (RF6) (concluída)
 - [x] Config `[saldos]` (`alerta_dias`, `registro`, `[[saldos.api]]` com `chave_env` = nome da variável, nunca a chave); fonte `saldos` opt-in
 - [x] Registro manual em TOML (consumo entre anotações, recarga, previsão) com validação clara
 - [x] APIs Anthropic (admin), OpenAI (admin), OpenRouter e DeepSeek com `buscar` injetável, paginação e erro isolado por conta
 - [x] Chave só em `os.environ` na hora da requisição; erros saneados; teste de que a chave falsa não aparece no status nem no HTML
 - [x] Schema com `saldos` opcional, ações (esgotado, acaba em N dias, aviso, indisponível) e seção Saldos no painel
 - [x] Testes sem rede (socket bloqueado em todos os testes)
-- [ ] Prova real com registro manual
+- [x] Prova real com registro manual (consumo e previsão conferidos à mão; conta de API sem variável vira aviso claro); painel com e sem CSS
 ## Fase 6 — Empacotamento e documentação
 ## Fase 7 (opcional) — App de desktop
 ## Fase 8 (opcional) — Ponte com métodos de agente
@@ -54,3 +54,4 @@
 - 2026-12-10: Fase 4 implementada (fonte `rotinas`: Agendador do Windows, cron local e por SSH; ações e painel); 128 testes passando, ruff limpo.
 - 2026-12-10: Prova da Fase 4 no Agendador real: sem filtro, falhas de atualizadores de terceiros viram ruído, então o exemplo de config passa a recomendar `filtro`; texto do detalhe ("terminou com o código 0x1") e legenda local corrigidos. cron por SSH só testado com runner falso.
 - 2026-12-10: Fase 5 implementada (fonte `saldos`: registro manual e APIs Anthropic, OpenAI, OpenRouter e DeepSeek; previsão, ações e painel); 196 testes passando, ruff limpo. As APIs foram testadas só com respostas de exemplo da documentação, sem chamar os provedores de verdade; a Anthropic e a OpenAI informam gasto, não saldo.
+- 2026-12-10: Prova da Fase 5 de ponta a ponta com registro manual; corrigida a linha de conta com erro, que tinha uma célula a mais (teste agora compara células com colunas). APIs reais não verificadas: não há chaves nesta máquina.
