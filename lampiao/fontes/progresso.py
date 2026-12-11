@@ -14,8 +14,11 @@ def _ler(arq):
     return Path(arq).read_text(encoding="utf-8", errors="replace").splitlines()
 
 
+BLOQUEIO = ("bloqueado", "blocked")
+
+
 def ler_steps(arq):
-    """Checkboxes e linhas de tabela cuja coluna Status é 'bloqueado'."""
+    """Checkboxes e linhas de tabela cuja coluna Status é 'bloqueado' (ou 'blocked', em inglês)."""
     r = {"concluido": 0, "pendente": 0, "bloqueado": 0}
     col = None  # índice da coluna Status da tabela corrente
     for linha in _ler(arq):
@@ -25,14 +28,14 @@ def ler_steps(arq):
                 r["concluido"] += 1
             elif m.group(1) == " ":
                 r["pendente"] += 1
-            r["bloqueado"] += "bloqueado" in linha.lower()
+            r["bloqueado"] += any(b in linha.lower() for b in BLOQUEIO)
         if not linha.lstrip().startswith("|"):
             col = None
             continue
         cel = [c.strip().strip("*` ").lower() for c in linha.strip().strip("|").split("|")]
         if "status" in cel:
             col = cel.index("status")
-        elif col is not None and col < len(cel) and cel[col] == "bloqueado":
+        elif col is not None and col < len(cel) and cel[col] in BLOQUEIO:
             r["bloqueado"] += 1
     return r
 

@@ -93,6 +93,9 @@ def test_ler_steps_e_checkboxes(tmp_path):
         encoding="utf-8",
     )
     assert progresso.ler_steps(f) == {"concluido": 2, "pendente": 1, "bloqueado": 2}
+    en = tmp_path / "STEPS-en.md"
+    en.write_text("- [ ] a blocked by b\n- [ ] c\n\n| Step | Status |\n|--|--|\n| x | blocked |\n", encoding="utf-8")
+    assert progresso.ler_steps(en) == {"concluido": 0, "pendente": 2, "bloqueado": 2}
     g = tmp_path / "TODO.md"
     g.write_text("- [x] a\n* [ ] b\n- [ ] c bloqueado\n| x | bloqueado |\n", encoding="utf-8")
     assert progresso.ler_checkboxes(g) == {"concluido": 1, "pendente": 2, "bloqueado": 0}
