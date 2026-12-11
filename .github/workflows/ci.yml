@@ -50,7 +50,8 @@ jobs:
       - name: Versão
         run: |
           "$BIN/lampiao" --version | tee versao.txt
-          grep -qx "lampiao 0.1.0" versao.txt
+          ESPERADA=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' lampiao/__init__.py)
+          grep -qx "lampiao $ESPERADA" versao.txt
       - name: Atualizar com a configuração de exemplo
         run: |
           mkdir projetos

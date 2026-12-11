@@ -83,3 +83,4 @@
 - 2026-12-10: Prova da Fase 7 no Windows com pystray real; a dica inicial deixou de dizer "erro" (agora "atualizando…"). Não verificados: a notificação do sistema (não disparada para não incomodar), Linux e macOS.
 - 2026-12-11: Fase 8 implementada (leitores Spec Kit e Taskmaster, `lampiao contexto`, `lampiao mcp`); testes e ruff limpos. O servidor MCP foi provado só com mensagens JSON-RPC escritas à mão, sem cliente MCP real.
 - 2026-12-11: Prova da Fase 8 com o cliente MCP oficial (Python SDK 2.3.0) e com o `contexto` sobre os 105 projetos reais; corrigido "1 bloqueados". Nenhum projeto local usa Spec Kit ou Taskmaster: esses leitores só foram testados com projetos fictícios.
+- 2026-12-11: Versão 0.2.0 (Fases 7 e 8); a CI passa a conferir a versão lida de `lampiao/__init__.py`.
