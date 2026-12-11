@@ -1,0 +1,59 @@
+"""Orquestra as fontes e produz o status.json (contrato v2)."""
+
+import json
+import os
+import time
+from datetime import datetime
+from pathlib import Path
+
+from lampiao import __version__, acoes, sanear
+from lampiao.fontes import progresso, projetos, worktrees
+
+
+def seguro(fn, *args):
+    """(resultado, 'ok') ou (None, {'erro': ...}): uma fonte com falha não derruba a coleta."""
+    try:
+        return fn(*args), "ok"
+    except Exception as e:
+        return None, {"erro": sanear.sanear(f"{type(e).__name__}: {e}")[:200]}
+
+
+def montar(cfg):
+    t0 = time.monotonic()
+    ligadas = cfg["fontes"]
+    fontes, projs, wts = {}, [], {}
+    if "projetos" in ligadas:
+        r, fontes["projetos"] = seguro(projetos.coletar, cfg)
+        projs = r or []
+    if "progresso" in ligadas:
+        _, fontes["progresso"] = seguro(progresso.coletar, cfg, projs)
+    for p in projs:
+        p.setdefault("progresso", None)
+    if "worktrees" in ligadas:
+        r, fontes["worktrees"] = seguro(worktrees.coletar, projs)
+        wts = r or {}
+    status = {
+        "versao": 2,
+        "gerado_em": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "lampiao": __version__,
+        "duracao_s": 0.0,
+        "fontes": fontes,
+        "projetos": projs,
+        "worktrees": wts,
+    }
+    status["acoes"] = acoes.derivar(status, cfg)
+    status["duracao_s"] = round(time.monotonic() - t0, 2)
+    return status
+
+
+def gravar(status, saida):
+    """Verifica segredos e grava de forma atômica. Se a verificação falhar, não grava e levanta ValueError."""
+    sanear.verificar_status(status)
+    saida = Path(saida)
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    tmp = saida.with_name(f"{saida.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(tmp, saida)
+    finally:
+        tmp.unlink(missing_ok=True)

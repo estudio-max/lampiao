@@ -11,14 +11,14 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 ### Requisitos funcionais
 | ID | Requisito | Prioridade | Status |
 |---|---|---|---|
-| RF1 | Ler a configuração do usuário (`config.toml`): raízes de projetos, fontes ligadas, provedores, limiares, ocultos | Alta | pendente |
-| RF2 | Inventariar projetos nas raízes: git (branch, sujo, à frente), descrição, atividade | Alta | pendente |
-| RF3 | Ler progresso de `STEPS.md`, `TODO.md`/`TASKS.md` e OpenSpec (`openspec/changes/*/tasks.md`), informando a fonte | Alta | pendente |
-| RF4 | Auditar worktrees: trabalho não salvo, commits só locais, mesclada, enviada e não mesclada | Alta | pendente |
+| RF1 | Ler a configuração do usuário (`config.toml`): raízes de projetos, fontes ligadas, provedores, limiares, ocultos | Alta | implementado |
+| RF2 | Inventariar projetos nas raízes: git (branch, sujo, à frente), descrição, atividade | Alta | implementado |
+| RF3 | Ler progresso de `STEPS.md`, `TODO.md`/`TASKS.md` e OpenSpec (`openspec/changes/*/tasks.md`), informando a fonte | Alta | parcial (STEPS e TODO/TASKS; OpenSpec na Fase 2) |
+| RF4 | Auditar worktrees: trabalho não salvo, commits só locais, mesclada, enviada e não mesclada | Alta | implementado |
 | RF5 | Ler rotinas: cron local, Agendador do Windows, cron remoto por SSH (um comando por coleta) | Média | pendente |
 | RF6 | Ler saldos/gasto de provedores por API ou registro manual, com consumo e previsão | Média | pendente |
-| RF7 | Derivar ações ("precisa de você") com gravidade e "o que fazer" | Alta | pendente |
-| RF8 | Gerar `status.json` (contrato v2, com schema) e `painel.html` estático | Alta | pendente |
+| RF7 | Derivar ações ("precisa de você") com gravidade e "o que fazer" | Alta | implementado |
+| RF8 | Gerar `status.json` (contrato v2, com schema) e `painel.html` estático | Alta | parcial (`status.json` pronto; HTML na Fase 3) |
 | RF9 | Ocultar projeto/alerta sem apagar (`lampiao ocultar <id>`) | Média | pendente |
 | RF10 | `lampiao agendar` imprime o comando para cron/launchd/Agendador, sem criar nada sozinho | Baixa | pendente |
 | RF11 | `lampiao --version` | Alta | implementado |
@@ -27,9 +27,9 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | ID | Requisito | Status |
 |---|---|---|
 | RNF1 | Núcleo só com a biblioteca padrão do Python (3.11+) | implementado |
-| RNF2 | Nunca executa comandos sugeridos; só exibe | pendente (vale desde a Fase 1) |
-| RNF3 | Uma fonte com falha não derruba a coleta; vira erro visível daquela fonte | pendente |
-| RNF4 | Segredos só em variável de ambiente ou arquivo do usuário fora do repositório; filtro de saída provado por teste | pendente |
+| RNF2 | Nunca executa comandos sugeridos; só exibe | implementado |
+| RNF3 | Uma fonte com falha não derruba a coleta; vira erro visível daquela fonte | implementado |
+| RNF4 | Segredos só em variável de ambiente ou arquivo do usuário fora do repositório; filtro de saída provado por teste | implementado |
 | RNF5 | Painel acessível: conteúdo inteiro no HTML, legível sem JS e sem CSS, estado nunca só por cor, teclado | pendente |
 | RNF6 | Funciona em Linux, Windows e macOS (CI nos três) | implementado (CI verde nos três) |
 | RNF7 | Textos em português primeiro, reunidos num único módulo | pendente |

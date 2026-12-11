@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/estudio-max/lampiao/schema/status-v2.json",
+  "title": "Lampião status.json, contrato v2",
+  "type": "object",
+  "required": ["versao", "gerado_em", "lampiao", "duracao_s", "fontes", "projetos", "worktrees", "acoes"],
+  "properties": {
+    "versao": { "const": 2 },
+    "gerado_em": { "type": "string" },
+    "lampiao": { "type": "string" },
+    "duracao_s": { "type": "number", "minimum": 0 },
+    "fontes": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          { "const": "ok" },
+          {
+            "type": "object",
+            "required": ["erro"],
+            "properties": { "erro": { "type": "string", "maxLength": 200 } }
+          }
+        ]
+      }
+    },
+    "projetos": { "type": "array", "items": { "$ref": "#/$defs/projeto" } },
+    "worktrees": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["base", "itens", "erro"],
+        "properties": {
+          "base": { "type": ["string", "null"] },
+          "erro": { "type": ["string", "null"] },
+          "itens": { "type": "array", "items": { "$ref": "#/$defs/item_worktree" } }
+        }
+      }
+    },
+    "acoes": { "type": "array", "items": { "$ref": "#/$defs/acao" } }
+  },
+  "$defs": {
+    "projeto": {
+      "type": "object",
+      "required": ["id", "nome", "pasta", "git", "tipo", "descricao", "atividade", "worktree_de", "copia", "ci", "progresso"],
+      "properties": {
+        "id": { "type": "string" },
+        "nome": { "type": "string" },
+        "pasta": { "type": "string" },
+        "git": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["branch", "ultimo_commit", "sujo", "a_frente"],
+              "properties": {
+                "branch": { "type": "string" },
+                "ultimo_commit": { "type": ["string", "null"] },
+                "sujo": { "type": "integer", "minimum": 0 },
+                "a_frente": { "type": "integer", "minimum": 0 }
+              }
+            }
+          ]
+        },
+        "tipo": { "enum": ["android", "node", "python", "php", "site", "docs"] },
+        "descricao": { "type": ["string", "null"] },
+        "atividade": { "type": ["string", "null"] },
+        "worktree_de": { "type": ["string", "null"] },
+        "copia": { "type": "boolean" },
+        "ci": { "type": "boolean" },
+        "progresso": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["concluido", "pendente", "bloqueado", "fonte"],
+              "properties": {
+                "concluido": { "type": "integer", "minimum": 0 },
+                "pendente": { "type": "integer", "minimum": 0 },
+                "bloqueado": { "type": "integer", "minimum": 0 },
+                "fonte": { "type": "string" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "item_worktree": {
+      "type": "object",
+      "required": ["pasta", "caminho", "branch", "estado", "sujo", "comando", "orientacao", "principal"],
+      "properties": {
+        "pasta": { "type": "string" },
+        "caminho": { "type": "string" },
+        "branch": { "type": "string" },
+        "estado": { "enum": ["P", "A", "B", "C", "D"] },
+        "sujo": { "type": "integer", "minimum": 0 },
+        "comando": { "type": "string" },
+        "orientacao": { "type": "string" },
+        "principal": { "type": "boolean" }
+      }
+    },
+    "acao": {
+      "type": "object",
+      "required": ["gravidade", "titulo", "detalhe", "projeto_id", "origem", "como_resolver", "chave"],
+      "properties": {
+        "gravidade": { "enum": ["critica", "aviso", "info"] },
+        "titulo": { "type": "string" },
+        "detalhe": { "type": "string" },
+        "projeto_id": { "type": ["string", "null"] },
+        "origem": { "type": "string" },
+        "como_resolver": { "type": "string" },
+        "chave": { "type": "string" }
+      }
+    }
+  }
+}

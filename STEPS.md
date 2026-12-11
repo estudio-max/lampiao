@@ -7,12 +7,12 @@
 - [x] CI (pytest + ruff) em Ubuntu, Windows e macOS
 - [x] CI verde no GitHub: 6 de 6 (Ubuntu, Windows, macOS × Python 3.11 e 3.13)
 
-## Fase 1 — Núcleo de coleta
-- [ ] `config.toml` e exemplo comentado
-- [ ] Fontes `projetos`, `progresso` (STEPS, TODO), `worktrees`
-- [ ] `acoes.derivar`, `sanear`, contrato v2 com schema
-- [ ] Projeto de exemplo dentro do repositório para testes
-- [ ] Teste de segredos
+## Fase 1 — Núcleo de coleta (concluída)
+- [x] `config.toml` e exemplo comentado
+- [x] Fontes `projetos`, `progresso` (STEPS, TODO), `worktrees`
+- [x] `acoes.derivar`, `sanear`, contrato v2 com schema
+- [x] Projetos de exemplo gerados pelos testes
+- [x] Teste de segredos
 
 ## Fase 2 — Leitor OpenSpec
 ## Fase 3 — Painel HTML estático (prova sem JS e sem CSS)
@@ -24,3 +24,4 @@
 
 ## Registro
 - 2026-12-10: Fase 0 criada e publicada em github.com/estudio-max/lampiao (público); primeira CI verde.
+- 2026-12-10: Fase 1 implementada (config, fontes projetos/progresso/worktrees, ações, sanear, contrato v2 com schema, CLI `coletar`); 82 testes passando, ruff limpo.

@@ -1,0 +1,22 @@
+# Configuração do Lampião. Salve como ~/.config/lampiao/config.toml
+# (ou aponte outro caminho com --config ou com a variável LAMPIAO_CONFIG).
+
+# Pastas que contêm seus projetos (um nível: cada subpasta é um projeto). Obrigatória.
+raizes = ["~/projetos"]
+
+# Nomes de pasta que nunca viram projeto. Pastas ocultas (começam com ponto) também são puladas.
+ignorar = ["node_modules", ".venv", "__pycache__"]
+
+# Fontes ligadas: "projetos" (inventário e git), "progresso" (STEPS.md, TODO.md...), "worktrees".
+# "progresso" e "worktrees" precisam de "projetos".
+fontes = ["projetos", "progresso", "worktrees"]
+
+# Arquivos de progresso, do mais importante ao menos: vale o primeiro que existir na pasta do projeto.
+progresso_ordem = ["STEPS.md", "TODO.md", "TASKS.md"]
+
+# Pastas cujo nome termina com um destes sufixos são marcadas como cópia (copia = true).
+sufixos_copia = []
+
+# Descrição manual de um projeto; vence a extraída do README. A chave é o nome da pasta.
+# [projetos.meu-app]
+# descricao = "Aplicativo de exemplo para controle de tarefas."
