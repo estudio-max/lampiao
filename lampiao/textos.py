@@ -28,6 +28,7 @@ VAZIO_ROTINAS = "Nenhuma rotina encontrada."
 ORIGEM_LOCAL = "Esta máquina"
 COLUNAS_ROTINAS = ("Rotina", "Agenda", "Última execução", "Próxima execução", "Resultado", "Comando")
 LEGENDA_ROTINAS = "Rotinas de {nome}"
+LEGENDA_ROTINAS_LOCAL = "Rotinas desta máquina"
 SEM_VALOR = "—"
 LEGENDA_PROJETOS = "Projetos e seu andamento"
 LEGENDA_WORKTREES = "Worktrees de {nome}"

@@ -98,12 +98,15 @@ def derivar(status, cfg=None):
         for i in r.get("itens") or []:
             if not i.get("falhou"):
                 continue
-            nome, res = i.get("nome", ""), i.get("resultado", "")
+            nome = i.get("nome", "")
+            res = i.get("resultado", "").removeprefix("falhou (").removesuffix(")")  # "falhou (0x1)" -> "0x1"
             quando = i.get("ultima_execucao")
             add(
                 "aviso",
                 f"Rotina falhou: {nome}" if local else f"Rotina falhou em {origem}: {nome}",
-                f"Última execução em {_data(quando)} terminou com {res}." if quando else f"Terminou com {res}.",
+                f"Última execução em {_data(quando)} terminou com o código {res}."
+                if quando
+                else f"Terminou com o código {res}.",
                 None,
                 "rotinas",
                 f"Abra o Agendador de Tarefas, veja o Histórico de {nome} e rode o comando à mão para ver o erro."

@@ -28,7 +28,10 @@ sufixos_copia = []
 # no Linux/macOS lê "crontab -l". O cron não registra resultado, então só o Windows aponta falha.
 # [rotinas]
 # locais = true            # ler as rotinas desta máquina (padrão: true)
-# filtro = ["backup"]      # se não vazia, só entram rotinas cujo nome ou comando contenha um destes textos
+# filtro = ["projetos"]    # se não vazia, só entram rotinas cujo nome ou comando contenha um destes textos
+#                          # Recomendado no Windows: sem filtro entram também as tarefas de outros programas
+#                          # (atualizadores do OneDrive, do navegador, do fabricante), e as falhas delas viram
+#                          # ações. Use um trecho que só as suas rotinas têm, como a pasta dos seus projetos.
 #
 # Servidores remotos: roda um único "crontab -l" por servidor e por coleta, com BatchMode=yes
 # (precisa de chave SSH já configurada; nunca pede senha). O painel mostra só o "nome", nunca o "destino".

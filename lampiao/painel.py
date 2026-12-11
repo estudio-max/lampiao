@@ -173,7 +173,13 @@ def _rotinas(status):
                 f"<td>{_quando_ou_traco(i['ultima_execucao'])}</td><td>{_quando_ou_traco(i['proxima_execucao'])}</td>"
                 f"<td>{res}</td><td><code>{_e(i['comando'])}</code></td></tr>"
             )
-        h.append(_tabela(t.LEGENDA_ROTINAS.format(nome=nome), t.COLUNAS_ROTINAS, linhas))
+        h.append(
+            _tabela(
+                t.LEGENDA_ROTINAS_LOCAL if origem == "local" else t.LEGENDA_ROTINAS.format(nome=nome),
+                t.COLUNAS_ROTINAS,
+                linhas,
+            )
+        )
     return "".join(h) + "</section>"
 
 

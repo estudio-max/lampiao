@@ -262,11 +262,11 @@ def test_acoes_de_rotinas():
     r = {a["chave"]: a for a in acoes.derivar(st)}
     loc = r["rotina-falhou:local:ruim-b"]
     assert loc["gravidade"] == "aviso" and loc["titulo"] == "Rotina falhou: Ruim <b>"
-    assert loc["detalhe"] == "Última execução em 09/12/2026 03:00 terminou com falhou (0x80070002)."
+    assert loc["detalhe"] == "Última execução em 09/12/2026 03:00 terminou com o código 0x80070002."
     assert loc["origem"] == "rotinas" and loc["projeto_id"] is None
     assert loc["como_resolver"].startswith("Abra o Agendador de Tarefas, veja o Histórico de Ruim <b>")
     rem = r["rotina-falhou:srv:ruim-b"]
-    assert rem["titulo"] == "Rotina falhou em srv: Ruim <b>" and rem["detalhe"] == "Terminou com falhou (0x80070002)."
+    assert rem["titulo"] == "Rotina falhou em srv: Ruim <b>" and rem["detalhe"] == "Terminou com o código 0x80070002."
     err = r["rotinas-erro:quebrado"]
     assert err["titulo"] == "Rotinas indisponíveis: quebrado" and "Permission denied" in err["detalhe"]
     assert "BatchMode" in err["como_resolver"]
