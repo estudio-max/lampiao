@@ -10,6 +10,11 @@ def comando(python, config, pasta):
     return f'"{python}" -m lampiao atualizar --config "{config}" --pasta "{pasta}"'
 
 
+def _ps(texto):
+    """Literal de PowerShell entre aspas simples: nada é interpretado; a aspa simples é dobrada."""
+    return "'" + texto.replace("'", "''") + "'"
+
+
 def _cron(minutos):
     if minutos == 1440:
         return "0 0 * * *"
@@ -21,15 +26,19 @@ def _cron(minutos):
 def texto(plataforma, python, config, pasta, minutos):
     cmd = comando(python, config, pasta)
     if plataforma == "win32":
-        tr = cmd.replace('"', '\\"')
-        # com /SC MINUTE o máximo de /MO é 1439; 1440 vira /SC DAILY
-        modo = "/SC DAILY" if minutos == 1440 else f"/SC MINUTE /MO {minutos}"
+        # PowerShell nativo: programa e argumentos vão separados, em literais com aspas simples (sem as regras
+        # de escape do cmd, que quebram no PowerShell, nem o limite de 261 caracteres do /TR do schtasks).
+        # pythonw.exe (ao lado do python.exe) roda sem abrir janela de console a cada execução.
+        exe = python[: -len("python.exe")] + "pythonw.exe" if python.lower().endswith("python.exe") else python
+        args = f'-m lampiao atualizar --config "{config}" --pasta "{pasta}"'
         linhas = [
-            f'schtasks /Create {modo} /TN "{NOME_TAREFA}" /TR "{tr}"',
+            f"$acao = New-ScheduledTaskAction -Execute {_ps(exe)} -Argument {_ps(args)}",
+            "$quando = New-ScheduledTaskTrigger -Once -At (Get-Date) "
+            f"-RepetitionInterval (New-TimeSpan -Minutes {minutos})",
+            f"Register-ScheduledTask -TaskName {_ps(NOME_TAREFA)} -Action $acao -Trigger $quando",
             "",
-            "Cole a linha acima no PowerShell ou no Prompt de Comando (o Lampião não cria nada sozinho).",
-            f'Para remover depois: schtasks /Delete /TN "{NOME_TAREFA}"',
-            "Nota: com /SC MINUTE o máximo de /MO é 1439; para 1440 minutos (1 dia) o comando usa /SC DAILY.",
+            "Cole as três linhas acima no PowerShell (o Lampião não cria nada sozinho).",
+            f"Para remover depois: Unregister-ScheduledTask -TaskName {_ps(NOME_TAREFA)} -Confirm:$false",
         ]
     else:
         n = min(CRON_VALIDOS, key=lambda v: (abs(v - minutos), v))

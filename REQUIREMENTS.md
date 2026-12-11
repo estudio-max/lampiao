@@ -20,7 +20,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RF7 | Derivar ações ("precisa de você") com gravidade e "o que fazer" | Alta | implementado |
 | RF8 | Gerar `status.json` (contrato v2, com schema) e `painel.html` estático | Alta | implementado |
 | RF9 | Ocultar projeto/alerta sem apagar (`lampiao ocultar <item>`; item = chave da ação ou id do projeto) | Média | implementado |
-| RF10 | `lampiao agendar` imprime o comando para cron/launchd/Agendador, sem criar nada sozinho | Baixa | implementado (`schtasks` no Windows, crontab nos demais, inclusive macOS) |
+| RF10 | `lampiao agendar` imprime o comando para cron/launchd/Agendador, sem criar nada sozinho | Baixa | implementado (PowerShell `Register-ScheduledTask` no Windows, crontab nos demais, inclusive macOS) |
 | RF11 | `lampiao --version` | Alta | implementado |
 
 ### Requisitos não funcionais

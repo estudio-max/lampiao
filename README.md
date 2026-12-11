@@ -38,7 +38,7 @@ Os passos também existem separados: `lampiao coletar [--saida status.json]` e `
 lampiao agendar [--minutos 60]
 ```
 
-Imprime o comando de agendamento para o seu sistema (`schtasks` no Windows, uma linha de `crontab` nos demais) e **não cria nada**: você cola e roda. `--minutos` vai de 5 a 1440 (padrão 60); no cron, valores que não cabem são arredondados e a saída avisa. As variáveis de ambiente das chaves de saldos precisam existir no ambiente do agendador ou do cron, não só no seu terminal.
+Imprime o comando de agendamento para o seu sistema (no Windows, três linhas de PowerShell com `Register-ScheduledTask`, rodando pelo `pythonw.exe` para não abrir janela; nos demais, uma linha de `crontab`) e **não cria nada**: você cola e roda. `--minutos` vai de 5 a 1440 (padrão 60); no cron, valores que não cabem são arredondados e a saída avisa. As variáveis de ambiente das chaves de saldos precisam existir no ambiente do agendador ou do cron, não só no seu terminal.
 
 ## Ocultar
 

@@ -4,6 +4,7 @@ import os
 import subprocess
 
 from lampiao import sanear
+from lampiao.fontes import SEM_JANELA
 
 BASES = ("origin/main", "origin/master")
 
@@ -18,6 +19,7 @@ def runner_git(args, cwd, timeout=45):
         encoding="utf-8",
         errors="replace",
         stdin=subprocess.DEVNULL,
+        creationflags=SEM_JANELA,
     )
     return p.returncode, p.stdout
 

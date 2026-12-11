@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 from lampiao import sanear
+from lampiao.fontes import SEM_JANELA
 
 PS_WINDOWS = (
     "[Console]::OutputEncoding=[Text.Encoding]::UTF8; "
@@ -33,6 +34,7 @@ def runner(args, timeout=30):
         encoding="utf-8",
         errors="replace",
         stdin=subprocess.DEVNULL,
+        creationflags=SEM_JANELA,
         timeout=timeout,
     )
     return p.returncode, p.stdout, p.stderr

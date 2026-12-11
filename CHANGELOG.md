@@ -9,4 +9,4 @@ Primeira versão.
 - **Fase 3, painel:** `lampiao gerar` produz um HTML único, sem JavaScript e sem recursos externos, legível sem CSS.
 - **Fase 4, rotinas:** fonte opcional que lê o Agendador do Windows, o cron local e o cron de servidores por SSH.
 - **Fase 5, saldos:** fonte opcional com registro manual e APIs Anthropic, OpenAI, OpenRouter e DeepSeek; consumo por dia e previsão de quando acaba.
-- **Fase 6, empacotamento:** `lampiao atualizar` (coleta e painel numa chamada), `lampiao agendar` (imprime o comando de agendamento, sem criar nada), `lampiao ocultar` (oculta ações e projetos sem apagar), pacote instalável por `pipx`/`pip` e CI que instala o wheel num ambiente limpo.
+- **Fase 6, empacotamento:** `lampiao atualizar` (coleta e painel numa chamada), `lampiao agendar` (imprime o comando de agendamento, sem criar nada), `lampiao ocultar` (oculta ações e projetos sem apagar), pacote instalável por `pipx`/`pip` e CI que instala o wheel num ambiente limpo. No Windows, o agendamento usa `Register-ScheduledTask` com `pythonw.exe` e as fontes chamam `git` e PowerShell sem abrir janelas.

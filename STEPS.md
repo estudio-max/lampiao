@@ -42,12 +42,12 @@
 - [x] Prova real com registro manual (consumo e previsão conferidos à mão; conta de API sem variável vira aviso claro); painel com e sem CSS
 ## Fase 6 — Empacotamento e documentação
 - [x] `lampiao atualizar` (coleta e painel numa chamada; `config.caminho` público)
-- [x] `lampiao agendar` (só imprime: `schtasks` no Windows, crontab nos demais; intervalo de 5 a 1440 min)
+- [x] `lampiao agendar` (só imprime: PowerShell `Register-ScheduledTask` no Windows, crontab nos demais; intervalo de 5 a 1440 min)
 - [x] `lampiao ocultar` (RF9): `ocultos.txt`, efeito em `coleta.montar`, painel e schema
 - [x] Pacote 0.1.0: `pyproject.toml` completo, `CHANGELOG.md`, wheel com `config.exemplo.toml` e `schema/*.json` conferido
 - [x] CI: job `pacote` (wheel, venv limpo, `lampiao atualizar`) no Ubuntu e no Windows
 - [x] README reescrito como guia de uso
-- [ ] Prova de instalação limpa local
+- [x] Prova de instalação limpa local (wheel em venv novo: `--version`, `exemplo-config`, `atualizar`, `ocultar`; `atualizar` via `pythonw` sem console em 44 s)
 - [ ] CI verde com o job `pacote`
 ## Fase 7 (opcional) — App de desktop
 ## Fase 8 (opcional) — Ponte com métodos de agente
@@ -64,3 +64,4 @@
 - 2026-12-10: Fase 5 implementada (fonte `saldos`: registro manual e APIs Anthropic, OpenAI, OpenRouter e DeepSeek; previsão, ações e painel); 196 testes passando, ruff limpo. As APIs foram testadas só com respostas de exemplo da documentação, sem chamar os provedores de verdade; a Anthropic e a OpenAI informam gasto, não saldo.
 - 2026-12-10: Prova da Fase 5 de ponta a ponta com registro manual; corrigida a linha de conta com erro, que tinha uma célula a mais (teste agora compara células com colunas). APIs reais não verificadas: não há chaves nesta máquina.
 - 2026-12-10: Fase 6 implementada (`atualizar`, `agendar`, `ocultar`, pacote 0.1.0, job `pacote` na CI, guia de uso); testes e ruff limpos. Prova de instalação limpa e CI do job `pacote` ainda pendentes.
+- 2026-12-10: Revisão da Fase 6: a linha do `schtasks` impressa pelo `agendar` quebrava quando colada no PowerShell (o `\"` é escape do cmd) e tinha limite de 261 caracteres; trocada por `Register-ScheduledTask` com literais em aspas simples e `pythonw.exe`, conferida montando os objetos no PowerShell sem registrar. Sem console, cada `git` abria uma janela nova e a coleta passava de 3 min; os subprocessos agora usam `CREATE_NO_WINDOW`.

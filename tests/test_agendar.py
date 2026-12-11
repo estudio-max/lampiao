@@ -10,17 +10,22 @@ def _cron(minutos):
     return agendar.texto("linux", PY, CFG, PASTA, minutos).splitlines()
 
 
-def test_windows_usa_schtasks_com_aspas_escapadas():
-    t = agendar.texto("win32", r"C:\Py\python.exe", r"C:\c\config.toml", r"C:\c", 30)
-    primeira = t.splitlines()[0]
-    assert primeira.startswith('schtasks /Create /SC MINUTE /MO 30 /TN "Lampião" /TR "')
-    assert r"\"C:\Py\python.exe\" -m lampiao atualizar --config \"C:\c\config.toml\" --pasta \"C:\c\"" in primeira
-    assert 'schtasks /Delete /TN "Lampião"' in t and "1439" in t and "PowerShell" in t
-    assert "variáveis de ambiente" in t
+def test_windows_usa_powershell_nativo_com_pythonw():
+    t = agendar.texto("win32", r"C:\Py\python.exe", r"C:\Users\Ana O'Neil\config.toml", r"C:\c", 30)
+    linhas = t.splitlines()
+    assert linhas[0] == (
+        r"$acao = New-ScheduledTaskAction -Execute 'C:\Py\pythonw.exe' "
+        r"""-Argument '-m lampiao atualizar --config "C:\Users\Ana O''Neil\config.toml" --pasta "C:\c"'"""
+    )
+    assert "-RepetitionInterval (New-TimeSpan -Minutes 30)" in linhas[1]
+    assert linhas[2] == "Register-ScheduledTask -TaskName 'Lampião' -Action $acao -Trigger $quando"
+    assert "Unregister-ScheduledTask -TaskName 'Lampião' -Confirm:$false" in t and "PowerShell" in t
+    assert "variáveis de ambiente" in t and "schtasks" not in t
 
 
-def test_windows_um_dia_usa_daily():
-    assert agendar.texto("win32", "p", "c", "d", 1440).splitlines()[0].startswith("schtasks /Create /SC DAILY /TN")
+def test_windows_um_dia_e_python_sem_nome_padrao():
+    t = agendar.texto("win32", r"C:\x\py.exe", "c", "d", 1440)
+    assert "-Minutes 1440" in t and "-Execute 'C:\\x\\py.exe'" in t
 
 
 @pytest.mark.parametrize(

@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from lampiao import sanear
+from lampiao.fontes import SEM_JANELA
 
 
 def _git(pasta, *args):
@@ -19,6 +20,7 @@ def _git(pasta, *args):
         encoding="utf-8",
         errors="replace",
         stdin=subprocess.DEVNULL,  # sem console o stdin herdado é inválido
+        creationflags=SEM_JANELA,
     )
     return p.returncode, p.stdout.strip()
 
