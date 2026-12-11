@@ -593,7 +593,7 @@ def test_painel_conta_com_erro_e_aviso():
         }
     )
     h = painel.gerar(st)
-    assert "Erro: HTTP 401: &lt;script&gt;x&lt;/script&gt;" in h and "<script>" not in h
+    assert "Erro: HTTP 401: &lt;script&gt;x&lt;/script&gt;" in h and h.count("<script>") == 1
     assert "conta sem saldo disponível para uso" in h
     cartao = h[_pos(h, "<h3>Quebrou</h3>") :].split("</article>")[0]
     campos = re.findall(r"<dt>([^<]+)</dt>", cartao)

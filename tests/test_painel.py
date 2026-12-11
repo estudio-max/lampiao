@@ -43,7 +43,7 @@ def _texto_sem_css(html):
 def test_conteudo_do_status(raiz):
     st = _status_raiz(raiz)
     h = painel.gerar(st)
-    assert h.count("<h1") == 1 and 'lang="pt-BR"' in h and "<script" not in h
+    assert h.count("<h1") == 1 and 'lang="pt-BR"' in h and h.count("<script") == 2
     for p in st["projetos"]:
         assert f'id="projeto-{p["id"]}"' in h
     for a in st["acoes"]:
@@ -103,7 +103,7 @@ def test_escape():
         }
     ]
     h = painel.gerar(st)
-    assert "<script" not in h and "<b>" not in h
+    assert h.count("<script") == 2 and "<b>" not in h and "<script>alert" not in h
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in h and "t &lt;b&gt;x&lt;/b&gt;" in h
     assert 'href="#projeto-x"' in h and "sem git" in h and "sem arquivo de progresso" in h
 
@@ -331,9 +331,9 @@ def test_ids_unicos_e_sem_script_nem_recurso_externo(raiz):
     h = painel.gerar(st)
     ids = re.findall(r'\bid="([^"]+)"', h)
     assert len(ids) == len(set(ids)) and "projeto-app-a-2" in ids and "detalhe-app-a-2" in ids
-    assert "<script" not in h and "javascript:" not in h
+    assert h.count("<script") == 2 and "javascript:" not in h
     assert re.findall(r'(?:src|href)="(https?:[^"]*)"', h) == ["https://github.com/estudio-max/lampiao"]
-    assert "url(" not in painel.CSS and "@import" not in painel.CSS
+    assert "url(" not in painel.CSS + painel.CSS_JS and "@import" not in painel.CSS + painel.CSS_JS
 
 
 def test_estrutura_sem_css_h1_unico_e_barra_primeiro():

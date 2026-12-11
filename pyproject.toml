@@ -41,7 +41,7 @@ lampiao-bandeja = "lampiao.bandeja:main"
 version = { attr = "lampiao.__version__" }
 
 [tool.setuptools.package-data]
-lampiao = ["config.exemplo.toml", "schema/*.json"]
+lampiao = ["config.exemplo.toml", "schema/*.json", "painel.js"]
 
 [tool.setuptools.packages.find]
 include = ["lampiao*"]

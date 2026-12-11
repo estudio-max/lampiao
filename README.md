@@ -15,9 +15,23 @@ Painel gerado a partir de projetos fictícios (`python docs/demo/gerar_demo.py -
 
 ![Janelas de rotinas e de saldos por conta, com medidor de quantos dias restam](docs/img/saldos.png)
 
+![Janela de um projeto aberta sobre a mesa, com a dica, os detalhes e as ações dele](docs/img/janela.png)
+
 ![O painel com o CSS desligado: todo o conteúdo continua legível e na ordem certa](docs/img/sem-css.png)
 
 </details>
+
+### Com JavaScript (opcional)
+
+Abrindo o `painel.html` no navegador com JavaScript ligado, o painel ganha:
+
+- clicar no nome de um projeto abre uma janela flutuante (arrastar, redimensionar, minimizar para a barra, maximizar; `Esc` fecha);
+- a ordem dos ícones pode ser mudada arrastando ou com `Alt+←/→` (fica salva no navegador; "Restaurar ordem" desfaz);
+- busca rápida com `Ctrl+K` ou `/`;
+- "Esconder" em cada ação e projeto, só neste navegador, com o comando permanente `lampiao ocultar …` à vista;
+- "há 3 min" ao lado de "Gerado em", selo "DADOS ANTIGOS" depois de 2 h e recarga automática a cada 5 minutos (pausável) quando você não está usando o painel.
+
+O script é um único trecho dentro do próprio arquivo, sem rede (a política de segurança do arquivo proíbe requisições) e sem executar nada. **Sem JavaScript tudo continua legível**: o painel é o mesmo, só sem esses extras.
 
 ## Instalação
 
@@ -155,7 +169,7 @@ recarga = 20.00   # opcional: recarregado nessa data, antes de anotar o saldo
 - O Lampião **nunca executa** os comandos que sugere; só os exibe. `lampiao agendar` também só imprime.
 - As chaves de API ficam **só em variável de ambiente**. O config guarda apenas o **nome** da variável (`chave_env`; um valor que pareça uma chave é recusado). A chave é lida na hora, vai só no cabeçalho da requisição e nunca aparece no config, no `status.json`, no painel nem em log ou erro.
 - Um filtro de segredos (URLs, `token=`, prefixos de chave) limpa as mensagens e barra a gravação se algo suspeito sobrar.
-- O painel é HTML estático: sem JavaScript e sem recursos externos. O `status.json` e o painel não trazem o nome da máquina nem o destino do SSH.
+- O painel é um arquivo HTML único e sem recursos externos; o JavaScript é opcional (um script inline com política de segurança por hash, sem rede). O `status.json` e o painel não trazem o nome da máquina nem o destino do SSH.
 
 ## Códigos de saída
 

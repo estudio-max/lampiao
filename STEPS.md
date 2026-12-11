@@ -74,6 +74,13 @@
 - [x] Testes novos em `tests/test_painel.py` e `tests/test_saldos.py`; imagens `capa`, `projetos`, `saldos`, `sem-css` e `bandeja` refeitas
 - [ ] Prova com o teclado e com JS/CSS desligados em navegador de verdade: ver o registro
 
+## Fase 10 — Camada opcional de JavaScript no painel (concluída)
+- [x] `lampiao/painel.js` (um script inline, CSP por hash, sem `connect-src`), textos em `textos.JS` num bloco JSON escapado; `gerar(status, js=True)`
+- [x] Janela do projeto, ordem arrastável (e `Alt+←/→` com anúncio), busca rápida, esconder neste navegador, idade dos dados, recarga automática pausável, animação leve
+- [x] Testes: `tests/test_painel_js.py` (hash da CSP, sem JS igual à Fase 9, escape do JSON, APIs proibidas, CSS atrás de `html.js`) e `tests/js/` com `node --test` (lógica pura); CI com `node --check` e `node --test`
+- [x] `janela.png` no demo (`?abrir=<id>`)
+- [ ] Prova com leitor de tela, Firefox, Safari e toque
+
 ## Registro
 - 2026-12-10: Fase 0 criada e publicada em github.com/estudio-max/lampiao (público); primeira CI verde.
 - 2026-12-10: Fase 1 implementada (config, fontes projetos/progresso/worktrees, ações, sanear, contrato v2 com schema, CLI `coletar`); 82 testes passando, ruff limpo.
@@ -94,3 +101,4 @@
 - 2026-12-11: Prova da Fase 8 com o cliente MCP oficial (Python SDK 2.3.0) e com o `contexto` sobre os 105 projetos reais; corrigido "1 bloqueados". Nenhum projeto local usa Spec Kit ou Taskmaster: esses leitores só foram testados com projetos fictícios.
 - 2026-12-11: Versão 0.2.0 (Fases 7 e 8); a CI passa a conferir a versão lida de `lampiao/__init__.py`.
 - 2026-12-11: Fase 9 implementada (painel como área de trabalho escura só com CSS); testes e ruff limpos. Provado em navegador: dica abaixo do ícone dentro da mesa, filtros por radio, âncora `#projetos`, ordem e texto sem CSS (captura). Não provado: leitor de tela, Firefox e Safari (usam `:has()` e `subgrid`), toque.
+- 2026-12-11: Fase 10 implementada (camada opcional de JavaScript no painel); testes, `node --test` e ruff limpos. Provado no navegador (Chromium) servido por `http.server`: janela (abrir, minimizar, restaurar, maximizar, arrastar, Esc devolve o foco), arrastar ícone com o mouse e `Alt+→` com anúncio, busca por `Ctrl+K`, esconder com contador e marca de escondidas, `?abrir=` e restauração do estado da recarga; sem erro no console sob a CSP. Não provado: leitor de tela, Firefox, Safari, toque (arrastar ícone ignora toque), recarga automática de 5 min esperando o tempo real.

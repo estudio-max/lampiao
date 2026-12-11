@@ -85,7 +85,7 @@ def test_painel_com_ocultos(raiz):
     assert ">Ocultos</h2>" in h and 'href="#ocultos"' in h
     assert "<code>app-a</code>" in h and "lampiao ocultar --desfazer &lt;item&gt;" in h
     assert h.index('id="ocultos"') < h.index('id="fontes"')
-    assert "<script" not in h
+    assert h.count("<script") == 2  # só o JSON de textos e o script da camada opcional
     json.dumps(st)
 
 

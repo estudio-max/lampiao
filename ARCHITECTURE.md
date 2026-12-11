@@ -6,8 +6,9 @@
 - `lampiao/acoes.py`: `derivar(status, cfg)` pura; regras de worktrees, git sujo, passos bloqueados, change OpenSpec pronta para arquivar (só exibe o comando), fonte com erro, `[projetos.*]` inexistente, rotina que falhou e origem de rotinas indisponível; de saldos: esgotado (crítica), acaba em até `alerta_dias` (aviso), aviso da conta e conta indisponível com orientação conforme o erro.
 - `lampiao/sanear.py`: remove URLs, `token=`, prefixos de chave (`ghp_`, `github_pat_`, `sk-`, `xox[bp]-`, `AKIA`) e sequências longas; `verificar_status` barra o que sobrar.
 - `lampiao/coleta.py`: `montar(cfg)` roda cada fonte dentro de `seguro()` (falha vira `{"erro": ...}`); `gravar(status, saida)` verifica e grava de forma atômica.
-- `lampiao/painel.py`: `gerar(status)` pura devolve o HTML completo (tudo escapado, sem `<script>`, sem recursos externos, conteúdo inteiro legível sem JS e sem CSS); `gravar(html, saida)` grava de forma atômica.
+- `lampiao/painel.py`: `gerar(status, js=True)` pura devolve o HTML completo (tudo escapado, sem recursos externos, conteúdo inteiro legível sem JS e sem CSS; `js=False` omite a camada opcional); `gravar(html, saida)` grava de forma atômica.
 - **Visual do painel (Fase 9)**: a página é uma área de trabalho só com CSS, sem JS. A ordem do HTML é a ordem de leitura sem CSS (barra com h1, contadores e nav; Precisa de você; Projetos com a mesa de ícones e a tabela de detalhes; Worktrees; Rotinas; Saldos; Ocultos; Fontes) e nunca muda: a posição na tela vem de `grid-template-areas` em `main` (mesa à esquerda, janelas `#acoes`, `#saldos` e `#rotinas` à direita, o resto na largura toda; `#projetos` ocupa as linhas 1 a 4 em `subgrid`, para o âncora `#projetos` funcionar e a tabela de detalhes ficar na faixa larga) e a barra de tarefas é `position:fixed` (o `header` vira `display:contents` e `order` a reparte com a `nav`). O estado é sempre texto e forma (círculo, losango, quadrado vazado, visto), nunca só cor; a dica do ícone aparece em `:hover` e `:focus-within`, os filtros são radios com `:has()` no contêiner da mesa e as animações param em `prefers-reduced-motion`. Ocultar continua só pela CLI.
+- **Camada de JavaScript (Fase 10, opcional)**: `lampiao/painel.js` (empacotado como package-data e lido por `importlib.resources`) vira o único `<script>` executável, no fim do `<body>`; os textos novos (`textos.JS`) vão num `<script type="application/json" id="lampiao-textos">` com `<`, `>` e `&` escapados. A meta `Content-Security-Policy` (`default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'sha256-…'`) leva o hash do conteúdo exato do script e nenhum `connect-src`: o painel nunca faz requisição de rede e nunca executa comandos (só mostra o texto `lampiao ocultar …`). O `<html>` nasce com `class="sem-js"`; a primeira instrução do script troca por `js`, e todo CSS que só serve ao JS fica atrás de `html.js` (`CSS_JS`). Sem JS a página é a da Fase 9, byte a byte fora do script, do JSON, da meta e da classe (teste). O script só lê o DOM existente e monta janelas, busca e botões com `createElement`/`textContent`/`cloneNode`. Armazenamento: `localStorage` (chaves `lampiao:ordem`, `lampiao:ocultos`, `lampiao:auto`) e `sessionStorage` (`lampiao:estado`, só para sobreviver à recarga automática), sempre em try/catch. A lógica pura (`aplicarOrdem`, `normalizar`, `idadeTexto`, `filtrarBusca`, `deveRecarregar`…) é exposta em `globalThis.__lampiaoTeste` só sob Node e testada com `node --test tests/js/`.
 - `lampiao/textos.py`: textos visíveis do painel (gravidade, estados de worktree, títulos, rodapé).
 - `lampiao/agendar.py`: `texto(plataforma, python, config, pasta, minutos)` pura; monta o `Register-ScheduledTask` em PowerShell (Windows; literais em aspas simples, `pythonw.exe`) ou a linha de crontab (demais, com arredondamento para um intervalo válido). Só texto: nada é criado nem executado.
 - `ocultos.txt` (na pasta do `config.toml`, um item por linha, `#` comenta, gravação atômica): `config.carregar` o lê em `cfg["ocultos"]`; `coleta.ocultar` tira das `acoes` as de chave ou `projeto_id` ocultos, marca `oculto: true` nos projetos (que continuam em `projetos`) e põe `ocultos` e `acoes_ocultas` no status (só quando há itens). `acoes.derivar` não muda: o filtro fica em `montar`. O painel esconde os projetos ocultos, conta os alertas ocultos e lista os itens na seção Ocultos.
@@ -21,7 +22,7 @@
 ## Desenho desejado
 ```
 config.toml (do usuário)  →  lampiao coletar  →  status.json (contrato v2)  →  lampiao gerar  →  painel.html
-                              fontes/                                              (estático, sem JS obrigatório)
+                              fontes/                                              (estático, JS opcional)
                                projetos, progresso, worktrees, rotinas, saldos
                               acoes.derivar(status)   (pura)
                               sanear                  (filtro de segredos)
@@ -29,7 +30,7 @@ config.toml (do usuário)  →  lampiao coletar  →  status.json (contrato v2) 
 
 - **Fonte** = um módulo em `lampiao/fontes/` com `coletar(cfg)` (leitura de disco/rede) e `interpretar(bruto)` (pura, testada com amostras). Registrada por nome no `config.toml`. Sem sistema de plugins.
 - **Falha isolada**: cada fonte roda dentro de um envoltório que devolve `{"erro": "..."}` em vez de propagar.
-- **Painel**: HTML gerado em Python; JS só melhora (filtros, animações), ligado por uma classe que o próprio JS põe.
+- **Painel**: HTML gerado em Python; JS só melhora (janelas, ordem, busca, esconder; ver a Fase 10), ligado por uma classe que o próprio JS põe.
 - **Opcional, fora do núcleo**: app de desktop e script de publicação por SSH.
 
 ## Decisões

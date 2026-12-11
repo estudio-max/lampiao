@@ -1,12 +1,19 @@
-"""Painel HTML estático a partir do status (contrato v2). Função pura, sem JS e sem recursos externos.
+"""Painel HTML estático a partir do status (contrato v2). Função pura, sem recursos externos.
+
+Sem JavaScript o painel está completo (Fase 9). A camada opcional da Fase 10 (`painel.js`, um único script inline com
+CSP por hash) só melhora o que já está no HTML; `gerar(status, js=False)` devolve o painel sem ela.
 
 Visual de área de trabalho só com CSS: a ordem do HTML é a ordem de leitura sem CSS; a posição na tela vem de
 `grid-template-areas`, e o filtro e a dica dos ícones vêm de `:has()`, `:hover` e `:focus-within`.
 """
 
+import base64
+import hashlib
+import json
 import os
 from datetime import datetime, timedelta
 from html import escape
+from importlib import resources
 from pathlib import Path
 
 from lampiao import textos as t
@@ -180,6 +187,54 @@ body{padding-bottom:1rem}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}
 .mesa>li:hover .ico,.mesa>li:focus-within .ico{transform:none}}
+"""
+
+# Só faz sentido com JavaScript: tudo atrás de html.js (o script troca sem-js por js na primeira instrução)
+CSS_JS = """
+html.js [hidden]{display:none!important}
+html.js .jb{font:inherit;font-size:.85rem;color:var(--fg);background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);
+border-radius:8px;padding:.3rem .7rem;cursor:pointer;white-space:nowrap}
+html.js .jb:hover{background:rgba(255,255,255,.18)}
+html.js button:focus-visible,html.js .jan-flutuante:focus-visible,html.js .pop-ocultos:focus-visible,html.js [role=option][aria-selected=true]{outline:3px solid var(--foco);outline-offset:2px}
+html.js .tb-js{order:4;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+html.js .tb-janelas{display:flex;flex-wrap:wrap;gap:.35rem}
+html.js .tb-min{max-width:11rem;overflow:hidden;text-overflow:ellipsis}
+html.js .dados-antigos{margin:0}
+html.js .btn-esconder{margin-top:.4rem;font-size:.75rem;padding:.1rem .5rem}
+html.js .mesa>li{user-select:none}
+html.js .mesa>li.arrastando{opacity:.6;box-shadow:0 12px 28px rgba(0,0,0,.5);z-index:5}
+html.js .mesa.em-arraste{cursor:grabbing}
+html.js .mesa.em-arraste .dica{display:none}
+html.js .filtros .jb{margin-left:auto}
+html.js .jan-flutuante{position:fixed;z-index:60;display:flex;flex-direction:column;width:min(34rem,94vw);min-width:16rem;min-height:9rem;
+max-height:calc(100vh - var(--tb) - .5rem);resize:both;overflow:hidden}
+html.js .jan-flutuante.max{left:0!important;top:0!important;width:100vw!important;height:calc(100vh - var(--tb))!important;max-height:none;resize:none;border-radius:0}
+html.js .jan-flutuante,html.js .busca,html.js .pop-ocultos{background:rgba(16,17,22,.97)}
+html.js .jan-barra{cursor:grab;touch-action:none;user-select:none}
+html.js .jan-barra h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.js .jan-botoes{display:flex;gap:.3rem;flex:none}
+html.js .jan-corpo{overflow:auto;flex:1 1 auto;min-height:0}
+html.js .jan-dica p{margin:0 0 .4rem}
+html.js .jan-det{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.25rem .9rem;margin:.75rem 0}
+html.js .jan-det dt{color:var(--mut)}
+html.js .jan-det dd{margin:0}
+html.js .jan-flutuante.abrindo{animation:lamp-abre .16s ease-out}
+html.js .jan-flutuante.saindo{animation:lamp-sai .14s ease-in forwards}
+@keyframes lamp-abre{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes lamp-sai{to{opacity:0;transform:translateY(12px) scale(.9)}}
+html.js .busca-fundo{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:12vh 1rem 1rem}
+html.js .busca{width:min(36rem,100%);padding:.9rem;max-height:70vh;display:flex;flex-direction:column}
+html.js .busca h2{margin:0 0 .5rem;font-size:1rem}
+html.js .busca label{font-weight:600}
+html.js .busca input{width:100%;font:inherit;padding:.55rem .7rem;margin-top:.25rem;color:var(--fg);background:rgba(0,0,0,.45);border:1px solid var(--borda);border-radius:8px}
+html.js .busca-lista{list-style:none;margin:.5rem 0;padding:0;overflow:auto;min-height:0}
+html.js .busca-lista li{display:flex;justify-content:space-between;gap:1rem;padding:.45rem .7rem;border-radius:8px;cursor:pointer}
+html.js .busca-lista li[aria-selected=true]{background:rgba(255,180,84,.25)}
+html.js .pop-ocultos{position:fixed;right:1rem;bottom:calc(var(--tb) + .75rem);z-index:8000;width:min(28rem,calc(100vw - 2rem));max-height:60vh;overflow:auto;padding:.9rem}
+html.js .pop-ocultos h2{margin:0 0 .5rem;font-size:1rem}
+html.js .lista-ocultos{margin:.5rem 0;padding-left:1.1rem}
+html.js .lista-ocultos li{margin:.4rem 0}
+@media (prefers-reduced-motion:reduce){html.js .jan-flutuante.abrindo,html.js .jan-flutuante.saindo{animation:none}}
 """
 
 LAMPIAO_SVG = (
@@ -669,7 +724,22 @@ def _contadores(acoes):
     return f'<p class="contadores">{" ".join(h) or t.BARRA_NADA}</p>'
 
 
-def gerar(status):
+def _script():
+    """Conteúdo do painel.js com fim de linha LF (o navegador normaliza CRLF, então o hash vale nos dois casos)."""
+    return resources.files("lampiao").joinpath("painel.js").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def _camada_js():
+    """(meta CSP, bloco JSON de textos, script) da camada opcional. O hash cobre só o script executável."""
+    js = _script()
+    hash_ = base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode()
+    csp = f"default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'sha256-{hash_}'"
+    meta = f'<meta http-equiv="Content-Security-Policy" content="{csp}">'
+    dados = json.dumps(t.JS, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return meta, f'<script type="application/json" id="lampiao-textos">{dados}</script>', f"<script>{js}</script>"
+
+
+def gerar(status, js=True):
     sl = _slugs([p for p in status.get("projetos", []) if not p.get("oculto")])
     gerado = status.get("gerado_em", "")
     topo = (
@@ -692,17 +762,19 @@ def gerar(status):
         ("fontes", t.SECAO_FONTES),
     )
     nav = "".join(f'<li><a href="#{i}">{r}</a></li>' for i, r in secoes)
+    meta, dados, script = _camada_js() if js else ("", "", "")
+    classe = ' class="sem-js"' if js else ""
     return (
-        '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8">'
+        f'<!DOCTYPE html>\n<html lang="pt-BR"{classe}><head><meta charset="utf-8">{meta}'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>{t.TITULO_PAGINA}</title><style>{CSS}</style></head><body>"
+        f"<title>{t.TITULO_PAGINA}</title><style>{CSS}{CSS_JS if js else ''}</style></head><body>"
         f'<a class="pular" href="#conteudo">{t.PULAR}</a>'
         f'<div class="barra"><header><h1>{LAMPIAO_SVG}Lampião</h1>{_contadores(status.get("acoes", []))}{topo}</header>'
         f'<nav aria-label="{t.NAV}"><ul>{nav}</ul></nav></div>'
         f'<main id="conteudo">{_acoes(status, sl)}{_projetos(status, sl)}{_worktrees(status)}{rot}{sal}{ocu}'
         f"{_fontes(status)}</main>"
         f'<footer><p>{t.RODAPE} <a href="https://github.com/estudio-max/lampiao">github.com/estudio-max/lampiao</a>'
-        "</p></footer>"
+        f"</p></footer>{dados}{script}"
         "</body></html>\n"
     )
 

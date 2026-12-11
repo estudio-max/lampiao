@@ -290,13 +290,16 @@ def fotos(html):
         "painel.html": html,
         "painel-projetos.html": recorte(html, ["projetos"]),
         "painel-saldos.html": recorte(html, ["rotinas", "saldos"]),
-        "painel-sem-css.html": re.sub(r"<style>.*?</style>", "", html, flags=re.S),
+        "painel-sem-css.html": re.sub(
+            r"<style>.*?</style>", "", painel.gerar(status, js=False), flags=re.S
+        ),  # JS e CSS desligados
         "bandeja.html": pagina_bandeja(status),
     }
     # (página, tema 1=claro 0=escuro, largura x altura, imagem). A mesa é sempre escura. Celular fica de fora: no
     # Windows o headless impõe largura mínima de janela e corta o painel, o que não acontece num celular de verdade.
     quadros = [
         ("painel.html", 0, "1600,1000", "capa.png"),
+        ("painel.html?abrir=loja-online", 0, "1600,1000", "janela.png"),
         ("painel-projetos.html", 0, "1280,1000", "projetos.png"),
         ("painel-saldos.html", 0, "1280,880", "saldos.png"),
         ("painel-sem-css.html", 1, "900,1100", "sem-css.png"),
@@ -311,6 +314,7 @@ def fotos(html):
         for nome, texto in paginas.items():
             Path(tmp, nome).write_text(texto, encoding="utf-8")
         for i, (pagina, tema, tam, img) in enumerate(quadros):
+            arquivo, _, consulta = pagina.partition("?")
             (IMG / img).unlink(missing_ok=True)
             subprocess.run(
                 [
@@ -321,9 +325,10 @@ def fotos(html):
                     "--no-first-run",
                     f"--user-data-dir={Path(tmp, f'perfil{i}')}",
                     f"--blink-settings=preferredColorScheme={tema}",
+                    "--virtual-time-budget=3000",  # deixa o painel.js rodar antes da captura
                     f"--window-size={tam}",
                     f"--screenshot={IMG / img}",
-                    Path(tmp, pagina).as_uri(),
+                    Path(tmp, arquivo).as_uri() + (f"?{consulta}" if consulta else ""),
                 ],
                 check=True,
                 capture_output=True,
