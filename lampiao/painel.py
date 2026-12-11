@@ -174,9 +174,9 @@ footer{max-width:105rem;margin:1.25rem auto 0;color:var(--mut)}
 main{grid-template-columns:minmax(0,1fr);
 grid-template-areas:"acoes" "projetos" "worktrees" "rotinas" "saldos" "ocultos" "fontes"}
 #projetos{grid-area:projetos;display:block;pointer-events:auto}
-.barra{flex-wrap:wrap}
+.barra{flex-wrap:wrap;position:static}
 .barra nav{order:5;flex-basis:100%}
-body{padding-bottom:calc(var(--tb) + 4.5rem)}
+body{padding-bottom:1rem}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}
 .mesa>li:hover .ico,.mesa>li:focus-within .ico{transform:none}}
