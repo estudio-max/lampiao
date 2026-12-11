@@ -2,7 +2,7 @@
 
 Painel local que observa vários projetos trabalhados com agentes de IA e mostra **o que precisa de você**: progresso, trabalho de agentes não salvo, rotinas que falharam e consumo de créditos. Funciona com qualquer método (`STEPS.md`, OpenSpec, lista de tarefas) e **nunca executa nada**: só lê e sugere.
 
-> Em construção. A coleta (Fases 1 e 2) grava o `status.json` e o painel HTML estático (Fase 3) já é gerado a partir dele. As rotinas (Fase 4) já são lidas; os saldos vêm depois. Veja `STEPS.md`.
+> Em construção. A coleta (Fases 1 e 2) grava o `status.json` e o painel HTML estático (Fase 3) já é gerado a partir dele. As rotinas (Fase 4) já são lidas; os saldos (Fase 5) também. Veja `STEPS.md`.
 
 ## Uso
 
@@ -29,6 +29,34 @@ filtro = ["backup"]    # opcional: só rotinas cujo nome ou comando contenha um 
 nome = "servidor-a"
 destino = "usuario@servidor-a.exemplo"
 ```
+
+### Saldos (opcional)
+
+A fonte `saldos` não vem ligada: acrescente-a a `fontes` no config. Ela junta APIs de provedores e um registro manual, calcula o consumo por dia e prevê em quantos dias o saldo acaba (`alerta_dias`, padrão 7, define quando isso vira aviso; saldo esgotado é crítico). A Anthropic e a OpenAI exigem chave de **administrador** da organização e informam só o **gasto** dos últimos 30 dias, não o saldo; OpenRouter (só se a chave tiver limite) e DeepSeek informam o saldo. Planos por assinatura (Claude Pro/Max, ChatGPT Plus) e outros provedores entram pelo registro manual. Os valores são informativos: confira no site do provedor.
+
+```
+[saldos]
+alerta_dias = 7
+registro = "~/.config/lampiao/saldos.toml"   # relativo = a partir da pasta do config.toml
+
+[[saldos.api]]
+provedor = "deepseek"        # anthropic, openai, openrouter ou deepseek
+nome = "DeepSeek"
+chave_env = "DEEPSEEK_API_KEY"
+```
+
+O registro manual é um arquivo seu, com uma anotação por bloco (veja o exemplo comentado em `lampiao exemplo-config`):
+
+```
+[[registro]]
+nome = "DeepSeek pessoal"
+data = 2026-12-01
+saldo = 50.00
+moeda = "USD"
+recarga = 20.00   # opcional: recarregado nessa data, antes de anotar o saldo
+```
+
+**Segurança das chaves:** a chave nunca vai no config, no `status.json`, no painel nem em log ou mensagem de erro. O config guarda só o **nome** da variável de ambiente (`chave_env`; um valor que pareça uma chave é recusado). A chave é lida do ambiente na hora e usada só no cabeçalho da requisição, e as mensagens de erro passam pelo filtro de segredos. Defina a variável no ambiente em que o `lampiao coletar` roda (no agendador ou no cron, não só no seu terminal).
 
 ## Desenvolvimento
 

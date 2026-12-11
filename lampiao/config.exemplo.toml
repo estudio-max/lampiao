@@ -7,9 +7,9 @@ raizes = ["~/projetos"]
 # Nomes de pasta que nunca viram projeto. Pastas ocultas (começam com ponto) também são puladas.
 ignorar = ["node_modules", ".venv", "__pycache__"]
 
-# Fontes ligadas: "projetos" (inventário e git), "progresso" (STEPS.md, TODO.md...), "worktrees", "rotinas".
-# "progresso" e "worktrees" precisam de "projetos". "rotinas" é opcional (não está ligada por padrão)
-# e não depende de "projetos": para usá-la, acrescente "rotinas" à lista abaixo.
+# Fontes ligadas: "projetos" (inventário e git), "progresso" (STEPS.md, TODO.md...), "worktrees", "rotinas", "saldos".
+# "progresso" e "worktrees" precisam de "projetos". "rotinas" e "saldos" são opcionais (não estão ligadas
+# por padrão) e não dependem de "projetos": para usá-las, acrescente-as à lista abaixo.
 fontes = ["projetos", "progresso", "worktrees"]
 
 # Fontes de progresso, da mais importante à menos: vale a primeira que existir na pasta do projeto.
@@ -38,3 +38,35 @@ sufixos_copia = []
 # [[rotinas.ssh]]
 # nome = "servidor-a"
 # destino = "usuario@servidor-a.exemplo"
+
+# Saldos e gasto (fonte "saldos"): APIs dos provedores e/ou um registro manual. O Lampião só LÊ.
+# A chave de API NUNCA vai neste arquivo: aqui fica só o NOME da variável de ambiente que a guarda
+# (defina-a no ambiente em que o "lampiao coletar" roda, inclusive no agendador ou no cron).
+# [saldos]
+# alerta_dias = 7                       # avisa quando a previsão for de até este número de dias (padrão: 7)
+# registro = "~/.config/lampiao/saldos.toml"   # registro manual; caminho relativo vale a partir da pasta deste arquivo
+#
+# Provedores ("provedor"):
+#   anthropic   exige chave de ADMINISTRADOR da organização (Admin API key do Console, ou chave com escopo
+#               read:analytics no Claude Enterprise; não existe no plano Team nem em conta individual).
+#               Mostra só o gasto dos últimos 30 dias: a API não informa saldo.
+#   openai      exige chave de ADMINISTRADOR da organização. Mostra só o gasto dos últimos 30 dias: a API não
+#               informa saldo.
+#   openrouter  usa a chave comum. Mostra o restante só se a chave tiver limite de gasto.
+#   deepseek    usa a chave comum e mostra o saldo da conta.
+# Planos por assinatura (Claude Pro/Max, ChatGPT Plus) e qualquer outro provedor: use o registro manual.
+# [[saldos.api]]
+# provedor = "deepseek"
+# nome = "DeepSeek"
+# chave_env = "DEEPSEEK_API_KEY"        # nome da variável de ambiente, nunca a chave
+#
+# Registro manual: um arquivo TOML seu (o caminho vai em "registro" acima), com um bloco por anotação.
+# Anote o saldo visto no site de vez em quando; o Lampião calcula o consumo por dia entre as anotações
+# e prevê quando o saldo acaba. Exemplo do arquivo:
+#
+# [[registro]]
+# nome = "DeepSeek pessoal"   # conta; agrupa os registros
+# data = 2026-12-01           # data TOML, sem aspas
+# saldo = 50.00               # saldo visto no site nessa data
+# moeda = "USD"
+# # recarga = 20.00           # opcional: recarregado nessa data, antes de anotar o saldo

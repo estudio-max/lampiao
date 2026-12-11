@@ -46,6 +46,10 @@
         }
       }
     },
+    "saldos": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/conta_saldo" }
+    },
     "acoes": { "type": "array", "items": { "$ref": "#/$defs/acao" } }
   },
   "$defs": {
@@ -133,6 +137,22 @@
         "proxima_execucao": { "type": ["string", "null"] },
         "resultado": { "type": "string" },
         "falhou": { "type": "boolean" }
+      }
+    },
+    "conta_saldo": {
+      "type": "object",
+      "required": ["origem", "provedor", "erro", "moeda", "saldo", "gasto_30d", "consumo_dia", "dias_restantes", "atualizado_em", "aviso"],
+      "properties": {
+        "origem": { "enum": ["api", "manual"] },
+        "provedor": { "type": ["string", "null"] },
+        "erro": { "type": ["string", "null"] },
+        "moeda": { "type": ["string", "null"] },
+        "saldo": { "type": ["number", "null"] },
+        "gasto_30d": { "type": ["number", "null"] },
+        "consumo_dia": { "type": ["number", "null"] },
+        "dias_restantes": { "type": ["number", "null"] },
+        "atualizado_em": { "type": ["string", "null"] },
+        "aviso": { "type": ["string", "null"] }
       }
     },
     "acao": {

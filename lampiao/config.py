@@ -1,13 +1,16 @@
 """Leitura e validação do config.toml do usuário."""
 
 import os
+import re
 import tomllib
 from pathlib import Path
 
-FONTES = ("projetos", "progresso", "worktrees", "rotinas")
+FONTES = ("projetos", "progresso", "worktrees", "rotinas", "saldos")
+PROVEDORES_SALDOS = ("anthropic", "openai", "openrouter", "deepseek")
+_NOME_VARIAVEL = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 PADROES = {
     "ignorar": ["node_modules", ".venv", "__pycache__"],
-    "fontes": ["projetos", "progresso", "worktrees"],  # rotinas é opt-in
+    "fontes": ["projetos", "progresso", "worktrees"],  # rotinas e saldos são opt-in
     "progresso_ordem": ["openspec", "STEPS.md", "TODO.md", "TASKS.md"],
     "sufixos_copia": [],
 }
@@ -60,6 +63,49 @@ def _rotinas(r):
     return {"locais": locais, "filtro": filtro, "ssh": ssh}
 
 
+def _saldos(s, base):
+    """`base` é a pasta do config.toml, que resolve o caminho relativo do registro."""
+    if not isinstance(s, dict):
+        raise ErroConfig("'saldos' deve ser uma tabela: [saldos].")
+    alerta = s.get("alerta_dias", 7)
+    if not isinstance(alerta, int) or isinstance(alerta, bool) or alerta < 1:
+        raise ErroConfig("'alerta_dias' de [saldos] deve ser um número inteiro maior ou igual a 1.")
+    registro = s.get("registro")
+    if registro is not None:
+        if not isinstance(registro, str) or not registro.strip():
+            raise ErroConfig("'registro' de [saldos] deve ser um texto com o caminho do arquivo.")
+        registro = Path(registro).expanduser()
+        if not registro.is_absolute():
+            registro = base / registro
+    brutos = s.get("api", [])
+    if not isinstance(brutos, list) or not all(isinstance(x, dict) for x in brutos):
+        raise ErroConfig("'api' de [saldos] deve ser uma lista de tabelas: [[saldos.api]].")
+    apis, nomes = [], set()
+    for a in brutos:
+        prov, nome, var = a.get("provedor"), a.get("nome"), a.get("chave_env")
+        if prov not in PROVEDORES_SALDOS:
+            raise ErroConfig(f"[[saldos.api]]: 'provedor' deve ser um destes: {', '.join(PROVEDORES_SALDOS)}.")
+        if not isinstance(nome, str) or not nome.strip():
+            raise ErroConfig("Cada [[saldos.api]] precisa de 'nome' (texto não vazio).")
+        if nome in nomes:
+            raise ErroConfig(f"Nome repetido em [[saldos.api]]: {nome}.")
+        nomes.add(nome)
+        if not isinstance(var, str) or not var:
+            raise ErroConfig(f"[[saldos.api]] '{nome}': 'chave_env' deve ser o nome de uma variável de ambiente.")
+        if var.startswith("sk-") or len(var) > 64:
+            raise ErroConfig(
+                f"[[saldos.api]] '{nome}': 'chave_env' parece uma chave de API. Ponha a chave numa variável "
+                'de ambiente e escreva aqui só o nome dela (ex.: chave_env = "MINHA_CHAVE").'
+            )
+        if not _NOME_VARIAVEL.match(var):
+            raise ErroConfig(
+                f"[[saldos.api]] '{nome}': 'chave_env' deve ser um nome de variável de ambiente "
+                "(letras, números e _, sem começar por número)."
+            )
+        apis.append({"provedor": prov, "nome": nome, "chave_env": var})
+    return {"alerta_dias": alerta, "registro": registro, "api": apis}
+
+
 def carregar(caminho=None):
     """Devolve o dicionário de configuração com os padrões aplicados."""
     arq = _caminho(caminho)
@@ -100,4 +146,5 @@ def carregar(caminho=None):
             raise ErroConfig(f"'descricao' de [projetos.{pid}] deve ser um texto.")
     cfg["projetos"] = projetos
     cfg["rotinas"] = _rotinas(bruto.get("rotinas", {}))
+    cfg["saldos"] = _saldos(bruto.get("saldos", {}), arq.parent)
     return cfg

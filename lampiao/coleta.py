@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from lampiao import __version__, acoes, sanear
-from lampiao.fontes import progresso, projetos, rotinas, worktrees
+from lampiao.fontes import progresso, projetos, rotinas, saldos, worktrees
 
 
 def seguro(fn, *args):
@@ -36,6 +36,10 @@ def montar(cfg):
     if "rotinas" in ligadas:
         r, fontes["rotinas"] = seguro(rotinas.coletar, cfg)
         rot = r or {}
+    sal = None
+    if "saldos" in ligadas:
+        r, fontes["saldos"] = seguro(saldos.coletar, cfg)
+        sal = r or {}
     status = {
         "versao": 2,
         "gerado_em": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -47,6 +51,8 @@ def montar(cfg):
     }
     if rot is not None:
         status["rotinas"] = rot
+    if sal is not None:
+        status["saldos"] = sal
     status["acoes"] = acoes.derivar(status, cfg)
     status["duracao_s"] = round(time.monotonic() - t0, 2)
     return status

@@ -25,7 +25,7 @@ CAMPOS_LIVRES = {
 # Em itens locais (projetos, ações, worktrees) nomes, caminhos e comandos também podem ser longos.
 # Tokens, prefixos de chave e URLs continuam proibidos em TODOS os campos (checagem abaixo).
 LIVRES_LOCAIS = {"nome", "titulo", "detalhe", "caminho", "comando", "como_resolver", "orientacao"}
-ORIGENS_LOCAIS = ("projetos", "progresso", "worktrees", "config", "fontes")
+ORIGENS_LOCAIS = ("projetos", "progresso", "worktrees", "config", "fontes", "saldos")
 
 
 def sanear(texto):

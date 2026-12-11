@@ -16,7 +16,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RF3 | Ler progresso de `STEPS.md`, `TODO.md`/`TASKS.md` e OpenSpec (`openspec/changes/*/tasks.md`), informando a fonte | Alta | implementado (STEPS, TODO/TASKS e OpenSpec) |
 | RF4 | Auditar worktrees: trabalho não salvo, commits só locais, mesclada, enviada e não mesclada | Alta | implementado |
 | RF5 | Ler rotinas: cron local, Agendador do Windows, cron remoto por SSH (um comando por coleta) | Média | implementado (cron não registra resultado: só o Windows aponta falha) |
-| RF6 | Ler saldos/gasto de provedores por API ou registro manual, com consumo e previsão | Média | pendente |
+| RF6 | Ler saldos/gasto de provedores por API ou registro manual, com consumo e previsão | Média | implementado (as APIs da Anthropic e da OpenAI dão o gasto dos últimos 30 dias, não o saldo; OpenRouter e DeepSeek dão o saldo; APIs testadas só com respostas de exemplo) |
 | RF7 | Derivar ações ("precisa de você") com gravidade e "o que fazer" | Alta | implementado |
 | RF8 | Gerar `status.json` (contrato v2, com schema) e `painel.html` estático | Alta | implementado |
 | RF9 | Ocultar projeto/alerta sem apagar (`lampiao ocultar <id>`) | Média | pendente |

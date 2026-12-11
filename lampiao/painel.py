@@ -1,12 +1,12 @@
 """Painel HTML estático a partir do status (contrato v2). Função pura, sem JS e sem recursos externos."""
 
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from html import escape
 from pathlib import Path
 
 from lampiao import textos as t
-from lampiao.acoes import ORDEM, slug
+from lampiao.acoes import ORDEM, chave, slug, valor_pt
 
 CSS = """
 :root{--fg:#1a1a1a;--bg:#fff;--mut:#505050;--bd:#c8c8c8;--ac:#0b5cad}
@@ -183,6 +183,61 @@ def _rotinas(status):
     return "".join(h) + "</section>"
 
 
+def _quando_saldo(iso):
+    """Data (registro manual) ou data e hora (API)."""
+    if not iso:
+        return t.SEM_VALOR
+    texto = datetime.fromisoformat(iso).strftime("%d/%m/%Y") if len(iso) == 10 else _data(iso)
+    return f'<time datetime="{_e(iso)}">{_e(texto)}</time>'
+
+
+def _previsao(nome, s, gerado, urgentes):
+    dias = s["dias_restantes"]
+    if dias is None:
+        return t.SEM_VALOR
+    if dias <= 0:
+        return f"<strong>{t.PREVISAO_ESGOTADO}</strong>"
+    n = max(1, round(dias))
+    texto = t.PREVISAO_ACABA.format(n=f"{n} dia" + ("" if n == 1 else "s"))
+    try:
+        quando = datetime.fromisoformat(gerado).date() + timedelta(days=round(dias))
+        texto += f" ({quando.strftime('%d/%m/%Y')})"
+    except ValueError:
+        pass
+    texto = _e(texto)
+    return f"<strong>{texto}</strong>" if chave("saldo-acaba", nome) in urgentes else texto
+
+
+def _saldos(status):
+    h = [f'<section id="saldos" aria-labelledby="h-saldos"><h2 id="h-saldos">{t.SECAO_SALDOS}</h2>']
+    urgentes = {a["chave"] for a in status.get("acoes", []) if a.get("origem") == "saldos"}
+    linhas = []
+    for nome, s in status["saldos"].items():
+        origem = t.ORIGEM_API.format(provedor=s["provedor"]) if s["origem"] == "api" else t.ORIGEM_MANUAL
+        cabeca = f'<tr><th scope="row">{_e(nome)}</th><td>{_e(origem)}</td>'
+        if s["erro"]:
+            vazios = f"<td>{t.SEM_VALOR}</td>" * 4
+            linhas.append(
+                f"{cabeca}<td>{_e(t.ERRO_SALDO.format(erro=s['erro']))}</td>{vazios}<td>{t.SEM_VALOR}</td></tr>"
+            )
+            continue
+
+        def valor(v, m=s["moeda"]):
+            return t.SEM_VALOR if v is None else _e(valor_pt(v, m))
+
+        linhas.append(
+            f"{cabeca}<td>{valor(s['saldo'])}</td><td>{valor(s['gasto_30d'])}</td><td>{valor(s['consumo_dia'])}</td>"
+            f"<td>{_previsao(nome, s, status.get('gerado_em', ''), urgentes)}</td>"
+            f"<td>{_quando_saldo(s['atualizado_em'])}</td></tr>"
+        )
+        if s["aviso"]:
+            linhas[-1] = linhas[-1].replace("</th>", f" <small>({_e(s['aviso'])})</small></th>", 1)
+    if linhas:
+        h.append(_tabela(t.LEGENDA_SALDOS, t.COLUNAS_SALDOS, linhas))
+    h.append(f"<p>{t.AVISO_SALDOS}</p>")
+    return "".join(h) + "</section>"
+
+
 def _fontes(status):
     li = []
     for n, v in status.get("fontes", {}).items():
@@ -202,11 +257,14 @@ def gerar(status):
     )
     tem_rotinas = "rotinas" in status
     rot = _rotinas(status) if tem_rotinas else ""
+    tem_saldos = "saldos" in status
+    sal = _saldos(status) if tem_saldos else ""
     secoes = (
         ("acoes", t.SECAO_ACOES),
         ("projetos", t.SECAO_PROJETOS),
         ("worktrees", t.SECAO_WORKTREES),
         *((("rotinas", t.SECAO_ROTINAS),) if tem_rotinas else ()),
+        *((("saldos", t.SECAO_SALDOS),) if tem_saldos else ()),
         ("fontes", t.SECAO_FONTES),
     )
     nav = "".join(f'<li><a href="#{i}">{r}</a></li>' for i, r in secoes)
@@ -217,7 +275,8 @@ def gerar(status):
         f'<a class="pular" href="#conteudo">{t.PULAR}</a>'
         f"<header><h1>Lampião</h1>{topo}</header>"
         f'<nav aria-label="{t.NAV}"><ul>{nav}</ul></nav>'
-        f'<main id="conteudo">{_acoes(status, ids)}{_projetos(status)}{_worktrees(status)}{rot}{_fontes(status)}</main>'
+        f'<main id="conteudo">{_acoes(status, ids)}{_projetos(status)}{_worktrees(status)}{rot}{sal}'
+        f"{_fontes(status)}</main>"
         f'<footer><p>{t.RODAPE} <a href="https://github.com/estudio-max/lampiao">github.com/estudio-max/lampiao</a>'
         "</p></footer>"
         "</body></html>\n"

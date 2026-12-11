@@ -1,4 +1,5 @@
 import shutil
+import socket
 import subprocess
 from pathlib import Path
 
@@ -37,9 +38,21 @@ def cfg_para(raiz, **extra):
         "sufixos_copia": [],
         "projetos": {},
         "rotinas": {"locais": True, "filtro": [], "ssh": []},
+        "saldos": {"alerta_dias": 7, "registro": None, "api": []},
     }
     cfg.update(extra)
     return cfg
+
+
+@pytest.fixture(autouse=True)
+def sem_rede(monkeypatch):
+    """Nenhum teste acessa a rede: nem DNS nem conexão de socket."""
+
+    def bloqueia(*_a, **_k):
+        raise OSError("rede bloqueada nos testes")
+
+    monkeypatch.setattr(socket, "getaddrinfo", bloqueia)
+    monkeypatch.setattr(socket.socket, "connect", bloqueia)
 
 
 @pytest.fixture

@@ -33,6 +33,52 @@ def _data(iso):
         return str(iso)
 
 
+def valor_pt(v, moeda=None):
+    """1234.5 -> '1.234,50' (e '1.234,50 USD' com moeda)."""
+    s = f"{v:,.2f}".replace(",", "x").replace(".", ",").replace("x", ".")
+    return f"{s} {moeda}" if moeda else s
+
+
+def _data_curta(iso):
+    """dd/mm/aaaa de uma data ou data-hora ISO."""
+    try:
+        return datetime.fromisoformat(iso).strftime("%d/%m/%Y")
+    except (TypeError, ValueError):
+        return str(iso)
+
+
+def _detalhe_saldo(s):
+    partes = []
+    if s.get("saldo") is not None:
+        partes.append(f"saldo de {valor_pt(s['saldo'], s.get('moeda'))}")
+    if s.get("consumo_dia") is not None:
+        partes.append(f"consumo de {valor_pt(s['consumo_dia'], s.get('moeda'))} por dia")
+    texto = ", ".join(partes) or "sem dados de saldo"
+    if s.get("atualizado_em"):
+        texto += f" (em {_data_curta(s['atualizado_em'])})"
+    return texto[0].upper() + texto[1:] + "."
+
+
+def _erro_saldo(s):
+    """Como resolver um erro de conta de saldos, conforme o tipo do erro."""
+    erro = s.get("erro") or ""
+    if "não definida" in erro:
+        return (
+            "Defina a variável de ambiente com a chave de API no ambiente em que o lampiao coletar roda "
+            "(no agendador ou no cron, não só neste terminal)."
+        )
+    if re.search(r"HTTP (401|403)", erro):
+        extra = (
+            " Para a Anthropic e a OpenAI é preciso uma chave de ADMINISTRADOR da organização."
+            if s.get("provedor") in ("anthropic", "openai")
+            else ""
+        )
+        return (
+            "A chave foi recusada pelo provedor: confira se está correta, ativa e com a permissão necessária." + extra
+        )
+    return "Tente de novo mais tarde e confira se o provedor está no ar e se o formato da resposta não mudou."
+
+
 def _tit_a(n):
     return _pl(n, "worktree com trabalho não salvo", "worktrees com trabalho não salvo")
 
@@ -113,6 +159,59 @@ def derivar(status, cfg=None):
                 if local
                 else f"Veja o log da rotina {nome} em {origem} e rode o comando à mão para ver o erro.",
                 chave("rotina-falhou", origem, nome),
+            )
+
+    sal = status.get("saldos") if isinstance(status.get("saldos"), dict) else {}
+    alerta = ((cfg or {}).get("saldos") or {}).get("alerta_dias", 7)
+    for nome, s in sal.items():
+        if not isinstance(s, dict):
+            continue
+        manual = s.get("origem") == "manual"
+        recarregar = (
+            "Recarregue se for preciso e anote o novo saldo no arquivo de registro."
+            if manual
+            else "Confira o saldo no site do provedor e recarregue se for preciso."
+        )
+        if s.get("erro"):
+            add(
+                "aviso",
+                f"Saldo indisponível: {nome}",
+                s["erro"],
+                None,
+                "saldos",
+                _erro_saldo(s),
+                chave("saldo-erro", nome),
+            )
+        dias = s.get("dias_restantes")
+        if dias is not None and dias <= 0:
+            add(
+                "critica",
+                f"Saldo provavelmente esgotado: {nome}",
+                _detalhe_saldo(s),
+                None,
+                "saldos",
+                recarregar,
+                chave("saldo-esgotado", nome),
+            )
+        elif dias is not None and dias <= alerta:
+            add(
+                "aviso",
+                f"Saldo acaba em cerca de {_pl(max(1, round(dias)), 'dia', 'dias')}: {nome}",
+                _detalhe_saldo(s),
+                None,
+                "saldos",
+                recarregar,
+                chave("saldo-acaba", nome),
+            )
+        if s.get("aviso"):
+            add(
+                "aviso",
+                f"Atenção ao saldo: {nome}",
+                s["aviso"],
+                None,
+                "saldos",
+                "Confira o saldo no site do provedor.",
+                chave("saldo-aviso", nome),
             )
 
     projetos = status.get("projetos")
