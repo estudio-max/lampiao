@@ -42,7 +42,12 @@ def _gerar(args):
     except ValueError as e:
         print(f"lampiao: verificação de segredos falhou, nada foi gravado ({e})", file=sys.stderr)
         return 3
-    painel.gravar(painel.gerar(status), args.saida)
+    try:
+        html = painel.gerar(status)
+    except (KeyError, TypeError, AttributeError) as e:
+        print(f"lampiao: o status está incompleto ou malformado ({type(e).__name__}: {e})", file=sys.stderr)
+        return 4
+    painel.gravar(html, args.saida)
     print(f"painel gerado -> {args.saida}")
     return 0
 

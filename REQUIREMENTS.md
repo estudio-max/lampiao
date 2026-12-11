@@ -30,7 +30,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RNF2 | Nunca executa comandos sugeridos; só exibe | implementado |
 | RNF3 | Uma fonte com falha não derruba a coleta; vira erro visível daquela fonte | implementado |
 | RNF4 | Segredos só em variável de ambiente ou arquivo do usuário fora do repositório; filtro de saída provado por teste | implementado |
-| RNF5 | Painel acessível: conteúdo inteiro no HTML, legível sem JS e sem CSS, estado nunca só por cor, teclado | pendente |
+| RNF5 | Painel acessível: conteúdo inteiro no HTML, legível sem JS e sem CSS, estado nunca só por cor, teclado | implementado (provado no navegador) |
 | RNF6 | Funciona em Linux, Windows e macOS (CI nos três) | implementado (CI verde nos três) |
 | RNF7 | Textos em português primeiro, reunidos num único módulo | parcial (textos do painel em `textos.py`; `acoes.py` e CLI ficam para depois) |
 

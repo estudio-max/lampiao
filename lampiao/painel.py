@@ -22,7 +22,7 @@ th,td{border:1px solid var(--bd);padding:.4rem .6rem;text-align:left;vertical-al
 caption{text-align:left;font-weight:600;padding:.4rem 0}
 .mut{color:var(--mut)}
 article{border:1px solid var(--bd);border-radius:6px;padding:.5rem 1rem;margin:.75rem 0}
-.selo{display:inline-block;padding:0 .5rem;border-radius:4px;font-size:.85em;font-weight:700;margin-right:.5rem}
+.selo{display:inline-block;padding:0 .5rem;border-radius:4px;font-size:.85em;font-weight:700;margin-right:.25rem}
 .selo-critica{background:#8a1111;color:#fff}.selo-aviso{background:#ffd966;color:#3d2e00}
 .selo-info{background:#d8e6f7;color:#0a3560}
 code{font-family:ui-monospace,Consolas,monospace;word-break:break-all}
@@ -40,6 +40,10 @@ def _data(iso):
         return str(iso)
 
 
+def _quando(iso):
+    return f'<time datetime="{_e(iso)}">{_e(_data(iso))}</time>' if iso else ""
+
+
 def _acoes(status, ids):
     acoes = status.get("acoes", [])
     h = [f'<section id="acoes" aria-labelledby="h-acoes"><h2 id="h-acoes">{t.SECAO_ACOES} ({len(acoes)})</h2>']
@@ -53,7 +57,7 @@ def _acoes(status, ids):
         h.append(f"<h3>{rot} ({len(grupo)})</h3>")
         for a in grupo:
             h.append(
-                f'<article><h4><span class="selo selo-{g}">{rot}</span>{_e(a["titulo"])}</h4>'
+                f'<article><h4><span class="selo selo-{g}">{rot}</span> {_e(a["titulo"])}</h4>'
                 f'<p>{_e(a["detalhe"])}</p>'
                 f'<p><strong>{t.COMO_RESOLVER}</strong> {_e(a["como_resolver"])}</p>'
             )
@@ -103,7 +107,7 @@ def _linha_projeto(p):
     return (
         f'<tr id="projeto-{_e(slug(p["id"]))}"><th scope="row">{_e(p["nome"])}</th>'
         f"<td>{_e(p['descricao'] or '')}</td><td>{branch}</td><td>{alt}</td><td>{cel}</td>"
-        f"<td>{_e(p['atividade'] or '')}</td></tr>"
+        f"<td>{_quando(p['atividade'])}</td></tr>"
     )
 
 

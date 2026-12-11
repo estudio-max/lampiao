@@ -62,6 +62,8 @@ def test_sem_css(raiz):
     assert pos == sorted(pos)
     for a in st["acoes"]:
         assert escape(a["titulo"]) in txt
+        # selo separado do título mesmo sem CSS (o navegador junta elementos inline sem espaço)
+        assert f'{painel.t.GRAVIDADE[a["gravidade"]]} {escape(a["titulo"])}' in re.sub(r"<[^>]+>", "", painel.gerar(st))
 
 
 def test_escape():
@@ -95,6 +97,9 @@ def test_cli(tmp_path):
     assert main(["gerar", "--status", str(ent), "--saida", str(saida)]) == 4
     ent.write_text(json.dumps({**_vazio(), "versao": 1}), encoding="utf-8")
     assert main(["gerar", "--status", str(ent), "--saida", str(saida)]) == 4
+    ent.write_text(json.dumps({**_vazio(), "projetos": [{"id": "x"}]}), encoding="utf-8")  # incompleto
+    assert main(["gerar", "--status", str(ent), "--saida", str(saida)]) == 4
+    assert not saida.exists()
     ent.write_text(json.dumps(_vazio()), encoding="utf-8")
     assert main(["gerar", "--status", str(ent), "--saida", str(saida)]) == 0
     assert saida.exists()
