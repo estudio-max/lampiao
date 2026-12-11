@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lampiao"
+dynamic = ["version"]
+description = "Painel local que mostra o que precisa de você nos seus projetos com agentes de IA."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+lampiao = "lampiao.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "lampiao.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["lampiao*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
