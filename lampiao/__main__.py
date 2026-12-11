@@ -29,15 +29,16 @@ def _coletar(args):
 
 def _exemplo_config(_args):
     texto = resources.files("lampiao").joinpath("config.exemplo.toml").read_text(encoding="utf-8")
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")  # o config.toml precisa ser UTF-8, mesmo redirecionado
-    except AttributeError:
-        pass
     print(texto, end="")
     return 0
 
 
 def main(argv=None):
+    for f in (sys.stdout, sys.stderr):  # saída sempre UTF-8, mesmo redirecionada (o config.toml precisa ser UTF-8)
+        try:
+            f.reconfigure(encoding="utf-8")
+        except AttributeError:
+            pass
     p = argparse.ArgumentParser(prog="lampiao", description="Painel do que precisa de você nos seus projetos.")
     p.add_argument("--version", action="version", version=f"lampiao {__version__}")
     sub = p.add_subparsers(dest="comando")
