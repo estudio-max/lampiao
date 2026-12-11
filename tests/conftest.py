@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from lampiao import textos
+
 GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "init.defaultBranch=main"]
 
 STEPS = """# STEPS
@@ -53,6 +55,15 @@ def sem_rede(monkeypatch):
 
     monkeypatch.setattr(socket, "getaddrinfo", bloqueia)
     monkeypatch.setattr(socket.socket, "connect", bloqueia)
+
+
+@pytest.fixture(autouse=True)
+def idioma_padrao(monkeypatch):
+    """Cada teste começa (e termina) em português, sem LAMPIAO_IDIOMA no ambiente."""
+    monkeypatch.delenv("LAMPIAO_IDIOMA", raising=False)
+    textos.usar("pt-BR")
+    yield
+    textos.usar("pt-BR")
 
 
 @pytest.fixture

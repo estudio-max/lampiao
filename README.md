@@ -1,5 +1,7 @@
 # Lampião
 
+English: [README.en.md](README.en.md)
+
 Painel local que mostra **o que precisa de você** nos seus projetos trabalhados com agentes de IA: trabalho não salvo, progresso, rotinas que falharam e consumo de créditos. Funciona com qualquer método (`STEPS.md`, OpenSpec, Spec Kit, Taskmaster, lista de tarefas). Gera um arquivo HTML único e **nunca executa nada**: só lê e sugere.
 
 ## Como fica
@@ -32,6 +34,10 @@ Abrindo o `painel.html` no navegador com JavaScript ligado, o painel ganha:
 - "há 3 min" ao lado de "Gerado em", selo "DADOS ANTIGOS" depois de 2 h e recarga automática a cada 5 minutos (pausável) quando você não está usando o painel.
 
 O script é um único trecho dentro do próprio arquivo, sem rede (a política de segurança do arquivo proíbe requisições) e sem executar nada. **Sem JavaScript tudo continua legível**: o painel é o mesmo, só sem esses extras.
+
+## Idioma
+
+O padrão é português. Para o painel, as ações, a bandeja, o `contexto`, o servidor MCP e as mensagens da linha de comando saírem em inglês, use `idioma = "en"` no topo do `config.toml`, a variável de ambiente `LAMPIAO_IDIOMA=en` ou a opção `--idioma en` (vale em todos os comandos). A ordem é: opção, variável, config, `pt-BR`; o sistema não é consultado. Valores aceitos: `pt-BR` (ou `pt`) e `en`; outro valor é erro (código 2). O `status.json` guarda o `idioma` com que foi coletado (as ações já saem nele), e `lampiao gerar` usa esse idioma, a menos que venha `--idioma`: nesse caso só o resto do painel muda e as ações continuam como foram coletadas. As chaves das ações (`lampiao ocultar ...`) não mudam de um idioma para o outro. Em inglês, datas saem como `2026-12-11 09:30` e números com ponto decimal (`6.40 USD`). O `lampiao exemplo-config --idioma en` imprime o exemplo em inglês.
 
 ## Instalação
 

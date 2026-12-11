@@ -8,6 +8,7 @@
     "versao": { "const": 2 },
     "gerado_em": { "type": "string" },
     "lampiao": { "type": "string" },
+    "idioma": { "enum": ["pt-BR", "en"] },
     "duracao_s": { "type": "number", "minimum": 0 },
     "fontes": {
       "type": "object",

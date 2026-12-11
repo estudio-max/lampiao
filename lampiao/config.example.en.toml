@@ -1,0 +1,78 @@
+# Lampião configuration. Save it as ~/.config/lampiao/config.toml
+# (or point to another path with --config or with the LAMPIAO_CONFIG environment variable).
+
+# Language of the dashboard, the actions and the messages: "pt-BR" (default) or "en". The --idioma option and the
+# LAMPIAO_IDIOMA environment variable win over this key. Keep it at the top of the file, before any [table].
+idioma = "en"
+
+# Folders that contain your projects (one level: each subfolder is a project). Required.
+raizes = ["~/projetos"]
+
+# Folder names that never become a project. Hidden folders (starting with a dot) are skipped too.
+ignorar = ["node_modules", ".venv", "__pycache__"]
+
+# Enabled sources: "projetos" (inventory and git), "progresso" (STEPS.md, TODO.md...), "worktrees", "rotinas", "saldos".
+# "progresso" and "worktrees" need "projetos". "rotinas" and "saldos" are optional (not enabled by default) and do
+# not depend on "projetos": to use them, add them to the list below.
+fontes = ["projetos", "progresso", "worktrees"]
+
+# Progress sources, most important first: the first one that exists in the project folder wins.
+# "openspec" reads the openspec/ folder (active changes/*/tasks.md, changes/archive and specs/*/spec.md);
+# "speckit" applies if the folder has .specify/ and some specs/*/tasks.md (sums the checkboxes of all of them);
+# "taskmaster" reads .taskmaster/tasks/tasks.json (done/completed = done, blocked = blocked, cancelled = ignored);
+# the others are task files with "- [ ]" and "- [x]" checkboxes.
+progresso_ordem = ["openspec", "speckit", "taskmaster", "STEPS.md", "TODO.md", "TASKS.md"]
+
+# Folders whose name ends with one of these suffixes are marked as a copy (copia = true).
+sufixos_copia = []
+
+# Manual description of a project; it wins over the one extracted from the README. The key is the folder name.
+# [projetos.meu-app]
+# descricao = "Sample app for task tracking."
+
+# Scheduled routines (source "rotinas"). On Windows it reads Task Scheduler (outside \Microsoft\);
+# on Linux/macOS it reads "crontab -l". Cron does not record results, so only Windows reports failures.
+# [rotinas]
+# locais = true            # read the routines of this machine (default: true)
+# filtro = ["projetos"]    # if not empty, only routines whose name or command contains one of these texts are kept
+#                          # Recommended on Windows: without a filter, tasks from other programs (OneDrive, browser
+#                          # or vendor updaters) show up too, and their failures become actions. Use a piece of
+#                          # text only your routines have, such as the folder of your projects.
+#
+# Remote servers: runs a single "crontab -l" per server and per collection, with BatchMode=yes
+# (needs an SSH key already set up; it never asks for a password). The dashboard shows only the "nome", never the "destino".
+# [[rotinas.ssh]]
+# nome = "servidor-a"
+# destino = "usuario@servidor-a.exemplo"
+
+# Balances and spend (source "saldos"): provider APIs and/or a manual log. Lampião only READS.
+# The API key is NEVER written in this file: only the NAME of the environment variable that holds it goes here
+# (define it in the environment where "lampiao coletar" runs, including the scheduler or cron).
+# [saldos]
+# alerta_dias = 7                       # warns when the forecast is this many days or fewer (default: 7)
+# registro = "~/.config/lampiao/saldos.toml"   # manual log; a relative path counts from this file's folder
+#
+# Providers ("provedor"):
+#   anthropic   needs an organization ADMIN key (Admin API key from the Console, or a key with the
+#               read:analytics scope on Claude Enterprise; not available on the Team plan or individual accounts).
+#               Shows only the spend of the last 30 days: the API does not report a balance.
+#   openai      needs an organization ADMIN key. Shows only the spend of the last 30 days: the API does not
+#               report a balance.
+#   openrouter  uses the regular key. Shows the remainder only if the key has a spending limit.
+#   deepseek    uses the regular key and shows the account balance.
+# Subscription plans (Claude Pro/Max, ChatGPT Plus) and any other provider: use the manual log.
+# [[saldos.api]]
+# provedor = "deepseek"
+# nome = "DeepSeek"
+# chave_env = "DEEPSEEK_API_KEY"        # name of the environment variable, never the key
+#
+# Manual log: a TOML file of your own (its path goes in "registro" above), with one block per entry.
+# Write down the balance you see on the website from time to time; Lampião computes the usage per day between
+# entries and forecasts when the balance runs out. Example of the file:
+#
+# [[registro]]
+# nome = "DeepSeek pessoal"   # account; groups the entries
+# data = 2026-12-01           # TOML date, no quotes
+# saldo = 50.00               # balance seen on the website on that date
+# moeda = "USD"
+# # recarga = 20.00           # optional: topped up on that date, before noting the balance

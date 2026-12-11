@@ -1,7 +1,8 @@
 """Screenshots do README a partir de projetos FICTÍCIOS (nunca dos projetos reais de ninguém).
 
-Uso: python docs/demo/gerar_demo.py            -> docs/demo/status.json e docs/demo/painel.html
-     python docs/demo/gerar_demo.py --fotos    -> também as imagens em docs/img/ (Edge ou Chrome em modo headless)
+Uso: PYTHONPATH=. python docs/demo/gerar_demo.py            -> docs/demo/status.json e docs/demo/painel.html
+     PYTHONPATH=. python docs/demo/gerar_demo.py --fotos    -> também as imagens em docs/img/ (Edge ou Chrome headless)
+     com --idioma en: dados e textos em inglês, em docs/demo/en/ e docs/img/en/ (só as 4 imagens do README.en.md)
 As ações saem das regras reais (acoes.derivar), não são escritas à mão.
 """
 
@@ -17,7 +18,15 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from lampiao import __version__, acoes, bandeja, painel, sanear, textos
+from lampiao import __version__, acoes, bandeja, idioma, painel, sanear, textos
+
+EN = textos.normalizar(idioma.da_linha(sys.argv) or "pt-BR") == "en"
+textos.usar("en" if EN else "pt-BR")
+
+
+def L(pt, en):
+    return en if EN else pt
+
 
 H = "/home/ana/projetos"
 
@@ -49,10 +58,10 @@ def p(c, pe, b=0, fonte="STEPS.md", **extra):
 def wt(pasta, branch, estado, sujo=0, principal=False):
     caminho = f"{H}/{pasta}"
     comando, orientacao = {
-        "P": (f'git -C "{caminho}" status', "worktree principal"),
-        "A": (f'git -C "{caminho}" status', "revise; faça commit do que for trabalho"),
-        "B": (f'git -C "{caminho}" push -u origin {branch}', "envie ao GitHub para não perder"),
-        "C": (f'git worktree remove "{caminho}"', "já mesclada e limpa: pode remover"),
+        "P": (f'git -C "{caminho}" status', textos.WT_ORIENT_P),
+        "A": (f'git -C "{caminho}" status', textos.WT_ORIENT_A),
+        "B": (f'git -C "{caminho}" push -u origin {branch}', textos.WT_ORIENT_B),
+        "C": (f'git worktree remove "{caminho}"', textos.WT_ORIENT_C),
     }[estado]
     return {
         "pasta": pasta,
@@ -70,13 +79,17 @@ status = {
     "versao": 2,
     "gerado_em": "2026-12-11T09:30:00-03:00",
     "lampiao": __version__,
+    "idioma": textos.IDIOMA,
     "duracao_s": 4.2,
     "fontes": {"projetos": "ok", "progresso": "ok", "worktrees": "ok", "rotinas": "ok", "saldos": "ok"},
     "projetos": [
         proj(
             "loja-online",
             "node",
-            "Loja virtual de cerâmica artesanal, com catálogo, carrinho e pagamento.",
+            L(
+                "Loja virtual de cerâmica artesanal, com catálogo, carrinho e pagamento.",
+                "Online store for handmade ceramics, with catalog, cart and checkout.",
+            ),
             g("main", sujo=27),
             p(14, 6),
             "2026-12-11T08:55:00-03:00",
@@ -84,7 +97,10 @@ status = {
         proj(
             "app-financas",
             "android",
-            "Aplicativo de controle de gastos da família, com metas por categoria.",
+            L(
+                "Aplicativo de controle de gastos da família, com metas por categoria.",
+                "Family expense tracking app, with budgets per category.",
+            ),
             g("main", a_frente=2),
             p(
                 9,
@@ -99,7 +115,10 @@ status = {
         proj(
             "api-pagamentos",
             "python",
-            "Serviço que concilia pagamentos e emite recibos.",
+            L(
+                "Serviço que concilia pagamentos e emite recibos.",
+                "Service that reconciles payments and issues receipts.",
+            ),
             g("main"),
             p(31, 9, b=2),
             "2026-12-11T07:40:00-03:00",
@@ -116,7 +135,7 @@ status = {
         proj(
             "site-pessoal",
             "site",
-            "Portfólio e blog pessoal.",
+            L("Portfólio e blog pessoal.", "Portfolio and personal blog."),
             g("main"),
             p(12, 0, fonte="TODO.md"),
             "2026-11-28T16:00:00-03:00",
@@ -124,7 +143,10 @@ status = {
         proj(
             "estudos-ml",
             "docs",
-            "Anotações e cadernos de estudo de aprendizado de máquina.",
+            L(
+                "Anotações e cadernos de estudo de aprendizado de máquina.",
+                "Machine learning study notes and notebooks.",
+            ),
             None,
             p(3, 7, fonte="speckit", features=[{"nome": "001-regressao", "concluido": 3, "pendente": 7}]),
             "2026-12-05T10:00:00-03:00",
@@ -147,12 +169,12 @@ status = {
             "erro": None,
             "itens": [
                 {
-                    "nome": "Backup noturno dos projetos",
+                    "nome": L("Backup noturno dos projetos", "Nightly project backup"),
                     "agenda": None,
                     "comando": f"pythonw.exe {H}/ferramentas/backup.py",
                     "ultima_execucao": "2026-12-11T03:00:00-03:00",
                     "proxima_execucao": "2026-12-12T03:00:00-03:00",
-                    "resultado": "falhou (0x1)",
+                    "resultado": textos.ROT_FALHOU.format(codigo="0x1"),
                     "falhou": True,
                 },
                 {
@@ -161,7 +183,7 @@ status = {
                     "comando": "pythonw.exe -m lampiao atualizar",
                     "ultima_execucao": "2026-12-11T09:30:00-03:00",
                     "proxima_execucao": "2026-12-11T10:30:00-03:00",
-                    "resultado": "ok",
+                    "resultado": textos.ROT_OK,
                     "falhou": False,
                 },
             ],
@@ -220,8 +242,8 @@ status = {
 }
 status["acoes"] = acoes.derivar(status, {"saldos": {"alerta_dias": 7}})
 sanear.verificar_status(status)
-DEMO = Path(__file__).parent
-IMG = DEMO.parent / "img"
+DEMO = Path(__file__).parent / ("en" if EN else "")
+IMG = Path(__file__).parent.parent / "img" / ("en" if EN else "")
 NAVEGADORES = (
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -293,7 +315,7 @@ def fotos(html):
         "painel-sem-css.html": re.sub(
             r"<style>.*?</style>", "", painel.gerar(status, js=False), flags=re.S
         ),  # JS e CSS desligados
-        "bandeja.html": pagina_bandeja(status),
+        "bandeja.html": "" if EN else pagina_bandeja(status),
     }
     # (página, tema 1=claro 0=escuro, largura x altura, imagem). A mesa é sempre escura. Celular fica de fora: no
     # Windows o headless impõe largura mínima de janela e corta o painel, o que não acontece num celular de verdade.
@@ -305,7 +327,9 @@ def fotos(html):
         ("painel-sem-css.html", 1, "900,1100", "sem-css.png"),
         ("bandeja.html", 1, "700,320", "bandeja.png"),
     ]
-    IMG.mkdir(exist_ok=True)
+    if EN:  # o README.en.md usa só estas quatro; sem-css e bandeja ficam só em português
+        quadros = [q for q in quadros if q[3] in ("capa.png", "janela.png", "projetos.png", "saldos.png")]
+    IMG.mkdir(parents=True, exist_ok=True)
     for velho in ("acoes-claro", "acoes-escuro", "projetos-claro", "saldos-claro"):
         (IMG / f"{velho}.png").unlink(missing_ok=True)
     # Pasta temporária que não é apagada ao sair: o Edge devolve o controle antes de terminar de ler a página.
@@ -344,6 +368,7 @@ def fotos(html):
             print(f"-> {destino}")
 
 
+DEMO.mkdir(exist_ok=True)
 (DEMO / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 html = painel.gerar(status)
 (DEMO / "painel.html").write_text(html, encoding="utf-8")

@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from lampiao import __version__, acoes, sanear
+from lampiao import textos as t
 from lampiao.fontes import progresso, projetos, rotinas, saldos, worktrees
 
 
@@ -58,6 +59,7 @@ def montar(cfg):
         "versao": 2,
         "gerado_em": datetime.now().astimezone().isoformat(timespec="seconds"),
         "lampiao": __version__,
+        "idioma": t.IDIOMA,
         "duracao_s": 0.0,
         "fontes": fontes,
         "projetos": projs,

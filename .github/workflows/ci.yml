@@ -71,3 +71,4 @@ jobs:
           "$BIN/lampiao" atualizar --config cfg.toml --pasta saida
           test -f saida/painel.html
           grep -E '<h1>(<svg[^>]*>.*</svg>)?Lampião</h1>' saida/painel.html
+          "$BIN/lampiao" exemplo-config --idioma en | grep -q "Lampião configuration"

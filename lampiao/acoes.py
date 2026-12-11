@@ -5,6 +5,8 @@ import re
 import unicodedata
 from datetime import datetime
 
+from lampiao import textos as t
+
 ORDEM = {"critica": 0, "aviso": 1, "info": 2}
 
 
@@ -18,7 +20,7 @@ def chave(tipo, *partes):
     return ":".join([tipo] + [slug(x) for x in partes])
 
 
-def _pl(n, um, varios):
+def pl(n, um, varios):
     return f"{n} {um if n == 1 else varios}"
 
 
@@ -28,21 +30,24 @@ def _norm(c):
 
 def _data(iso):
     try:
-        return datetime.fromisoformat(iso).strftime("%d/%m/%Y %H:%M")
+        return datetime.fromisoformat(iso).strftime(t.FORMATO_DATA_HORA)
     except (TypeError, ValueError):
         return str(iso)
 
 
-def valor_pt(v, moeda=None):
-    """1234.5 -> '1.234,50' (e '1.234,50 USD' com moeda)."""
-    s = f"{v:,.2f}".replace(",", "x").replace(".", ",").replace("x", ".")
+def valor(v, moeda=None):
+    """1234.5 -> '1.234,50' em português e '1,234.50' em inglês (e '... USD' com moeda)."""
+    s = f"{v:,.2f}".replace(",", "x").replace(".", t.SEP_DECIMAL).replace("x", t.SEP_MILHAR)
     return f"{s} {moeda}" if moeda else s
 
 
+valor_pt = valor  # nome antigo, mantido para quem já o usa
+
+
 def _data_curta(iso):
-    """dd/mm/aaaa de uma data ou data-hora ISO."""
+    """Só a data (no formato do idioma) de uma data ou data-hora ISO."""
     try:
-        return datetime.fromisoformat(iso).strftime("%d/%m/%Y")
+        return datetime.fromisoformat(iso).strftime(t.FORMATO_DATA)
     except (TypeError, ValueError):
         return str(iso)
 
@@ -50,47 +55,35 @@ def _data_curta(iso):
 def _detalhe_saldo(s):
     partes = []
     if s.get("saldo") is not None:
-        partes.append(f"saldo de {valor_pt(s['saldo'], s.get('moeda'))}")
+        partes.append(t.A_SALDO_DE.format(valor=valor(s["saldo"], s.get("moeda"))))
     if s.get("consumo_dia") is not None:
-        partes.append(f"consumo de {valor_pt(s['consumo_dia'], s.get('moeda'))} por dia")
-    texto = ", ".join(partes) or "sem dados de saldo"
+        partes.append(t.A_CONSUMO_DE.format(valor=valor(s["consumo_dia"], s.get("moeda"))))
+    texto = ", ".join(partes) or t.A_SEM_DADOS_SALDO
     if s.get("atualizado_em"):
-        texto += f" (em {_data_curta(s['atualizado_em'])})"
+        texto += t.A_EM_DATA.format(data=_data_curta(s["atualizado_em"]))
     return texto[0].upper() + texto[1:] + "."
 
 
 def _erro_saldo(s):
     """Como resolver um erro de conta de saldos, conforme o tipo do erro."""
     erro = s.get("erro") or ""
-    if "não definida" in erro:
-        return (
-            "Defina a variável de ambiente com a chave de API no ambiente em que o lampiao coletar roda "
-            "(no agendador ou no cron, não só neste terminal)."
-        )
+    if t.A_MARCA_VAR_NAO_DEFINIDA in erro:
+        return t.A_ERRO_VAR
     if re.search(r"HTTP (401|403)", erro):
-        extra = (
-            " Para a Anthropic e a OpenAI é preciso uma chave de ADMINISTRADOR da organização."
-            if s.get("provedor") in ("anthropic", "openai")
-            else ""
-        )
-        return (
-            "A chave foi recusada pelo provedor: confira se está correta, ativa e com a permissão necessária." + extra
-        )
-    return "Tente de novo mais tarde e confira se o provedor está no ar e se o formato da resposta não mudou."
+        return t.A_ERRO_CHAVE_RECUSADA + (t.A_ERRO_CHAVE_ADMIN if s.get("provedor") in ("anthropic", "openai") else "")
+    return t.A_ERRO_GENERICO
 
 
 def _tit_a(n):
-    return _pl(n, "worktree com trabalho não salvo", "worktrees com trabalho não salvo")
+    return pl(n, t.A_WT_A_UM, t.A_WT_A_VARIOS)
 
 
 def _tit_b(n):
-    return _pl(n, "branch só existe nesta máquina", "branches só existem nesta máquina")
+    return pl(n, t.A_WT_B_UM, t.A_WT_B_VARIOS)
 
 
 def _tit_c(n):
-    if n == 1:
-        return f"{n} worktree já mesclada e limpa — pode ser removida (comandos na janela)"
-    return f"{n} worktrees já mescladas e limpas — podem ser removidas (comandos na janela)"
+    return (t.A_WT_C_UM if n == 1 else t.A_WT_C_VARIOS).format(n=n)
 
 
 def derivar(status, cfg=None):
@@ -115,11 +108,11 @@ def derivar(status, cfg=None):
         if isinstance(est, dict) and est.get("erro"):
             add(
                 "aviso",
-                f"Fonte com erro: {nome}",
+                t.A_FONTE_ERRO_TIT.format(nome=nome),
                 est["erro"],
                 None,
                 "fontes",
-                "Rode lampiao coletar de novo; se persistir, confira a configuração (config.toml) e a mensagem acima.",
+                t.A_FONTE_ERRO_COMO,
                 chave("fonte-erro", nome),
             )
 
@@ -131,33 +124,30 @@ def derivar(status, cfg=None):
         if r.get("erro"):
             add(
                 "aviso",
-                f"Rotinas indisponíveis: {origem}",
+                t.A_ROT_INDISP_TIT.format(origem=origem),
                 r["erro"],
                 None,
                 "rotinas",
-                "Confira se o Agendador de Tarefas (Windows) ou o crontab (Linux/macOS) está acessível."
-                if local
-                else "Confira se ssh com chave funciona sem senha para esse servidor (BatchMode) "
-                "e se o crontab existe.",
+                t.A_ROT_INDISP_COMO_LOCAL if local else t.A_ROT_INDISP_COMO_REMOTA,
                 chave("rotinas-erro", origem),
             )
         for i in r.get("itens") or []:
             if not i.get("falhou"):
                 continue
             nome = i.get("nome", "")
-            res = i.get("resultado", "").removeprefix("falhou (").removesuffix(")")  # "falhou (0x1)" -> "0x1"
+            resultado = i.get("resultado", "")
+            m = re.search(r"\(([^()]*)\)\s*$", resultado)  # "falhou (0x1)" / "failed (0x1)" -> "0x1"
+            res = m.group(1) if m else resultado
             quando = i.get("ultima_execucao")
             add(
                 "aviso",
-                f"Rotina falhou: {nome}" if local else f"Rotina falhou em {origem}: {nome}",
-                f"Última execução em {_data(quando)} terminou com o código {res}."
+                (t.A_ROT_FALHOU_LOCAL if local else t.A_ROT_FALHOU_REMOTA).format(origem=origem, nome=nome),
+                t.A_ROT_DET_COM_DATA.format(quando=_data(quando), res=res)
                 if quando
-                else f"Terminou com o código {res}.",
+                else t.A_ROT_DET_SEM_DATA.format(res=res),
                 None,
                 "rotinas",
-                f"Abra o Agendador de Tarefas, veja o Histórico de {nome} e rode o comando à mão para ver o erro."
-                if local
-                else f"Veja o log da rotina {nome} em {origem} e rode o comando à mão para ver o erro.",
+                (t.A_ROT_COMO_LOCAL if local else t.A_ROT_COMO_REMOTA).format(nome=nome, origem=origem),
                 chave("rotina-falhou", origem, nome),
             )
 
@@ -166,52 +156,50 @@ def derivar(status, cfg=None):
     for nome, s in sal.items():
         if not isinstance(s, dict):
             continue
+        # a chave da ação não muda com o idioma: a conta do registro manual tem sempre o nome em português
+        id_conta = "Registro manual" if nome == t.SAL_REGISTRO_MANUAL else nome
         manual = s.get("origem") == "manual"
-        recarregar = (
-            "Recarregue se for preciso e anote o novo saldo no arquivo de registro."
-            if manual
-            else "Confira o saldo no site do provedor e recarregue se for preciso."
-        )
+        recarregar = t.A_RECARREGAR_MANUAL if manual else t.A_RECARREGAR_API
         if s.get("erro"):
             add(
                 "aviso",
-                f"Saldo indisponível: {nome}",
+                t.A_SALDO_INDISP_TIT.format(nome=nome),
                 s["erro"],
                 None,
                 "saldos",
                 _erro_saldo(s),
-                chave("saldo-erro", nome),
+                chave("saldo-erro", id_conta),
             )
         dias = s.get("dias_restantes")
         if dias is not None and dias <= 0:
             add(
                 "critica",
-                f"Saldo provavelmente esgotado: {nome}",
+                t.A_SALDO_ESGOTADO_TIT.format(nome=nome),
                 _detalhe_saldo(s),
                 None,
                 "saldos",
                 recarregar,
-                chave("saldo-esgotado", nome),
+                chave("saldo-esgotado", id_conta),
             )
         elif dias is not None and dias <= alerta:
             add(
                 "aviso",
-                f"Saldo acaba em cerca de {_pl(max(1, round(dias)), 'dia', 'dias')}: {nome}",
+                t.A_SALDO_ACABA_TIT.format(prazo=pl(max(1, round(dias)), t.DIA_UM, t.DIA_VARIOS), nome=nome),
                 _detalhe_saldo(s),
                 None,
                 "saldos",
                 recarregar,
-                chave("saldo-acaba", nome),
+                chave("saldo-acaba", id_conta),
             )
         if s.get("aviso"):
             add(
                 "aviso",
-                f"Atenção ao saldo: {nome}",
+                t.A_SALDO_AVISO_TIT.format(nome=nome),
                 s["aviso"],
                 None,
                 "saldos",
-                "Confira o saldo no site do provedor.",
-                chave("saldo-aviso", nome),
+                t.A_SALDO_AVISO_COMO,
+                chave("saldo-aviso", id_conta),
             )
 
     projetos = status.get("projetos")
@@ -223,11 +211,11 @@ def derivar(status, cfg=None):
             if pid not in ids:
                 add(
                     "aviso",
-                    "Configuração cita projeto inexistente",
+                    t.A_CONFIG_PROJ_TIT,
                     pid,
                     pid,
                     "config",
-                    f"Corrija ou remova [projetos.{pid}] no config.toml: nenhuma pasta com esse nome nas raízes.",
+                    t.A_CONFIG_PROJ_COMO.format(pid=pid),
                     chave("config-projeto-inexistente", pid),
                 )
 
@@ -247,13 +235,8 @@ def derivar(status, cfg=None):
             if not nomes:
                 continue
             n = len(nomes)
-            lista = ", ".join(nomes[:6]) + (f" e mais {n - 6}" if n > 6 else "")
-            como = {
-                "A": f"Abra o projeto, rode git status em cada pasta listada e faça commit do que for trabalho. "
-                f"Detalhes na janela de {repo}.",
-                "B": f"Envie ao GitHub: git push -u origin <branch> (comandos na janela de {repo}).",
-                "C": f"Remova as pastas já mescladas (comandos na janela de {repo}); a branch continua existindo.",
-            }[estado]
+            lista = ", ".join(nomes[:6]) + (t.A_E_MAIS.format(n=n - 6) if n > 6 else "")
+            como = {"A": t.A_WT_A_COMO, "B": t.A_WT_B_COMO, "C": t.A_WT_C_COMO}[estado].format(repo=repo)
             add(grav, f"{repo}: {fn(n)}", lista, repo, "worktrees", como, chave("worktrees-" + estado.lower(), repo))
 
     for p in projetos:
@@ -261,26 +244,28 @@ def derivar(status, cfg=None):
         if sujo > 0:
             add(
                 "aviso" if sujo > 20 else "info",
-                f"Alterações não commitadas: {p['id']}",
-                f"{_pl(sujo, 'arquivo alterado', 'arquivos alterados')} no git.",
+                t.A_SUJO_TIT.format(id=p["id"]),
+                t.A_SUJO_DET.format(arquivos=pl(sujo, t.A_ARQUIVO_ALTERADO, t.A_ARQUIVOS_ALTERADOS)),
                 p["id"],
                 "projetos",
-                f'Rode git -C "{p.get("pasta") or p["id"]}" status, faça commit do que for trabalho '
-                "(git add <arquivos>; git commit) ou descarte o que não for.",
+                t.A_SUJO_COMO.format(pasta=p.get("pasta") or p["id"]),
                 chave("git-sujo", p["id"]),
             )
         prog = p.get("progresso") or {}
         bloq = prog.get("bloqueado", 0)
         if bloq > 0:
-            fonte = prog.get("fonte", "arquivo de progresso")
+            fonte = prog.get("fonte", t.A_ARQ_PROGRESSO)
             add(
                 "aviso",
-                f"Passos bloqueados: {p['id']}",
-                f"{_pl(bloq, 'linha bloqueada', 'linhas bloqueadas')} no {fonte}.",
+                t.A_BLOQ_TIT.format(id=p["id"]),
+                t.A_BLOQ_DET.format(linhas=pl(bloq, t.A_LINHA_BLOQUEADA, t.A_LINHAS_BLOQUEADAS), fonte=fonte),
                 p["id"],
                 "progresso",
-                f"Abra o {fonte} de {p['id']} e destrave "
-                + ("o passo bloqueado." if bloq == 1 else f"os {bloq} passos bloqueados."),
+                t.A_BLOQ_COMO.format(
+                    fonte=fonte,
+                    id=p["id"],
+                    passos=t.A_BLOQ_PASSO_UM if bloq == 1 else t.A_BLOQ_PASSOS.format(n=bloq),
+                ),
                 chave("passos-bloqueados", p["id"]),
             )
 
@@ -288,11 +273,11 @@ def derivar(status, cfg=None):
             if c["concluido"] > 0 and c["pendente"] == 0:
                 add(
                     "info",
-                    f"Change pronta para arquivar: {p['id']}/{c['nome']}",
-                    f"{c['concluido']} tarefas concluídas em openspec/changes/{c['nome']}/tasks.md.",
+                    t.A_OPENSPEC_TIT.format(id=p["id"], nome=c["nome"]),
+                    t.A_OPENSPEC_DET.format(n=c["concluido"], nome=c["nome"]),
                     p["id"],
                     "progresso",
-                    f"Revise e arquive com: openspec archive {c['nome']} (na pasta do projeto).",
+                    t.A_OPENSPEC_COMO.format(nome=c["nome"]),
                     chave("openspec-arquivar", p["id"], c["nome"]),
                 )
 

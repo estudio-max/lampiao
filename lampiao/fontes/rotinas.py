@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 from lampiao import sanear
+from lampiao import textos as t
 from lampiao.fontes import SEM_JANELA
 
 PS_WINDOWS = (
@@ -21,8 +22,11 @@ PS_WINDOWS = (
     "} } | ConvertTo-Json -Compress -Depth 3"
 )
 
-_RESULTADOS_WINDOWS = {0: "ok", 0x41301: "em execução", 0x41303: "nunca rodou", 0x41302: "desativada"}
 _AMBIENTE = re.compile(r"^[A-Za-z_]\w*\s*=")
+
+
+def _resultados_windows():
+    return {0: t.ROT_OK, 0x41301: t.ROT_EM_EXECUCAO, 0x41303: t.ROT_NUNCA, 0x41302: t.ROT_DESATIVADA}
 
 
 def runner(args, timeout=30):
@@ -71,15 +75,16 @@ def interpretar_windows(texto):
     if isinstance(dados, dict):
         dados = [dados]
     itens = []
+    resultados = _resultados_windows()
     for d in dados:
         res = d.get("resultado")
         res = res & 0xFFFFFFFF if isinstance(res, int) else 0x41303
         if str(d.get("estado")) == "Disabled":
-            rotulo, falhou = "desativada", False
-        elif res in _RESULTADOS_WINDOWS:
-            rotulo, falhou = _RESULTADOS_WINDOWS[res], False
+            rotulo, falhou = t.ROT_DESATIVADA, False
+        elif res in resultados:
+            rotulo, falhou = resultados[res], False
         else:
-            rotulo, falhou = f"falhou (0x{res:X})", True
+            rotulo, falhou = t.ROT_FALHOU.format(codigo=f"0x{res:X}"), True
         itens.append(
             _item(
                 str(d.get("nome") or ""),
@@ -109,7 +114,7 @@ def interpretar_crontab(texto):
                 continue
             agenda, comando = " ".join(partes[:5]), partes[5]
         comando = sanear.sanear(comando)
-        itens.append(_item(comando[:60], agenda, comando, None, None, "sem registro", False))
+        itens.append(_item(comando[:60], agenda, comando, None, None, t.ROT_SEM_REGISTRO, False))
     return itens
 
 
@@ -124,17 +129,17 @@ def _crontab(rc, out, err):
     if rc != 0:
         if "no crontab for" in err.lower():
             return []
-        raise RuntimeError(f"crontab -l falhou (código {rc}): {err.strip()[:150]}")
+        raise RuntimeError(t.ROT_ERRO_CRONTAB.format(rc=rc, erro=err.strip()[:150]))
     return interpretar_crontab(out)
 
 
 def _windows(rc, out, err):
     if rc != 0:
-        raise RuntimeError(f"PowerShell falhou (código {rc}): {err.strip()[:150]}")
+        raise RuntimeError(t.ROT_ERRO_POWERSHELL.format(rc=rc, erro=err.strip()[:150]))
     try:
         return interpretar_windows(out)
     except (ValueError, AttributeError) as e:
-        raise RuntimeError("saída do Agendador de Tarefas inválida") from e
+        raise RuntimeError(t.ROT_ERRO_SAIDA) from e
 
 
 def _origem(run, args, leitor, filtro, segredos=(), nome=None):
@@ -142,9 +147,9 @@ def _origem(run, args, leitor, filtro, segredos=(), nome=None):
         itens = filtrar(leitor(*run(args)), filtro)
         return {"erro": None, "itens": itens}
     except FileNotFoundError:
-        msg = f"comando não encontrado: {args[0]}"
+        msg = t.ROT_NAO_ENCONTRADO.format(comando=args[0])
     except subprocess.TimeoutExpired:
-        msg = f"tempo esgotado ao rodar {args[0]}"
+        msg = t.ROT_TEMPO_ESGOTADO.format(comando=args[0])
     except Exception as e:
         msg = str(e) or type(e).__name__
     for s in segredos:  # o destino do ssh nunca vai para o status

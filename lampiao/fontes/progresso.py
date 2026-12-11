@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 
+from lampiao import textos
 from lampiao.config import ErroConfig
 
 _CHECK = re.compile(r"\s*[-*]\s*\[( |x|X|~)\]")
@@ -84,7 +85,7 @@ def ler_speckit(pasta_projeto):
 
 def _tarefas_taskmaster(dados):
     if not isinstance(dados, dict):
-        raise ValueError("tasks.json inesperado: a raiz deve ser um objeto")
+        raise ValueError(textos.PG_RAIZ)
     if "tasks" in dados:
         lista = dados["tasks"]
     else:  # com etiquetas: vale 'master' se existir, senão somam-se todas
@@ -92,10 +93,10 @@ def _tarefas_taskmaster(dados):
         lista = []
         for e in etiquetas:
             if not isinstance(e, dict) or not isinstance(e.get("tasks"), list):
-                raise ValueError("tasks.json inesperado: etiqueta sem lista 'tasks'")
+                raise ValueError(textos.PG_ETIQUETA)
             lista += e["tasks"]
     if not isinstance(lista, list):
-        raise ValueError("tasks.json inesperado: 'tasks' deve ser uma lista")
+        raise ValueError(textos.PG_LISTA)
     return lista
 
 
@@ -104,11 +105,11 @@ def ler_taskmaster(arq):
     try:
         dados = json.loads(Path(arq).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        raise ValueError(f"tasks.json ilegível ou inválido ({type(e).__name__})") from e
+        raise ValueError(textos.PG_ILEGIVEL.format(tipo=type(e).__name__)) from e
     r = {"concluido": 0, "pendente": 0, "bloqueado": 0}
     for t in _tarefas_taskmaster(dados):
         if not isinstance(t, dict):
-            raise ValueError("tasks.json inesperado: tarefa que não é objeto")
+            raise ValueError(textos.PG_TAREFA)
         st = str(t.get("status") or "").strip().lower()
         if st in ("done", "completed"):
             r["concluido"] += 1
@@ -145,7 +146,7 @@ def coletar(cfg, projetos):
     """Põe em cada projeto 'progresso' (ou None), do primeiro método de progresso_ordem que existir."""
     for nome in cfg["progresso_ordem"]:
         if nome not in LEITORES:
-            raise ErroConfig(f"Arquivo desconhecido em 'progresso_ordem': {nome}.")
+            raise ErroConfig(textos.PG_DESCONHECIDO.format(nome=nome))
     for p in projetos:
         p["progresso"] = None
         for nome in cfg["progresso_ordem"]:

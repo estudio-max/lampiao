@@ -4,6 +4,7 @@ import os
 import subprocess
 
 from lampiao import sanear
+from lampiao import textos as t
 from lampiao.fontes import SEM_JANELA
 
 BASES = ("origin/main", "origin/master")
@@ -65,23 +66,23 @@ def _estado(sujo, branch, refs, mescladas):
 def _comando(estado, repo, caminho, branch):
     rm = f'git -C "{repo}" worktree remove "{caminho}"'
     if estado == "A":
-        return f'git -C "{caminho}" status', "revise; faça commit do que for trabalho"
+        return f'git -C "{caminho}" status', t.WT_ORIENT_A
     if estado == "B":
         if branch is None:
-            return f'git -C "{caminho}" switch -c <nome-da-branch>', "HEAD solta: crie uma branch e envie ao GitHub"
-        return f'git -C "{caminho}" push -u origin {branch}', "envie ao GitHub para não perder"
+            return f'git -C "{caminho}" switch -c <nome-da-branch>', t.WT_ORIENT_B_SOLTA
+        return f'git -C "{caminho}" push -u origin {branch}', t.WT_ORIENT_B
     if estado == "C":
-        return rm, "já mesclada e limpa: pode remover a pasta (a branch continua existindo)"
+        return rm, t.WT_ORIENT_C
     if estado == "D":
-        return rm, "enviada e não mesclada: abra um pull request ou abandone (comando para abandonar)"
-    return f'git -C "{caminho}" status', "worktree principal"
+        return rm, t.WT_ORIENT_D
+    return f'git -C "{caminho}" status', t.WT_ORIENT_P
 
 
 def auditar_repo(repo_id, pasta, sujos, runner):
     """sujos: {caminho normalizado: n} dos projetos ja coletados."""
     rc, out = runner(["worktree", "list", "--porcelain"], pasta, 20)
     if rc != 0:
-        raise RuntimeError("git worktree list falhou")
+        raise RuntimeError(t.WT_ERRO_LISTAR)
     wts = parse_porcelain(out)
     if len(wts) <= 1:
         return None
@@ -113,7 +114,7 @@ def auditar_repo(repo_id, pasta, sujos, runner):
             {
                 "pasta": os.path.basename(cam.rstrip("/\\")),
                 "caminho": cam,
-                "branch": w["branch"] or "(HEAD solta)",
+                "branch": w["branch"] or t.WT_HEAD_SOLTA,
                 "estado": est,
                 "sujo": n,
                 "comando": cmd,

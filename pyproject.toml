@@ -11,6 +11,7 @@ classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Developers",
+  "Natural Language :: English",
   "Natural Language :: Portuguese (Brazilian)",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
@@ -41,7 +42,7 @@ lampiao-bandeja = "lampiao.bandeja:main"
 version = { attr = "lampiao.__version__" }
 
 [tool.setuptools.package-data]
-lampiao = ["config.exemplo.toml", "schema/*.json", "painel.js"]
+lampiao = ["config.exemplo.toml", "config.example.en.toml", "schema/*.json", "painel.js"]
 
 [tool.setuptools.packages.find]
 include = ["lampiao*"]
@@ -56,3 +57,4 @@ select = ["E", "F", "W", "I", "B", "UP"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]  # textos de exemplo longos
 "lampiao/painel.py" = ["E501"]  # CSS e SVG inline em linhas longas
+"lampiao/textos*.py" = ["E501"]  # textos corridos em linhas longas

@@ -81,6 +81,14 @@
 - [x] `janela.png` no demo (`?abrir=<id>`)
 - [ ] Prova com leitor de tela, Firefox, Safari e toque
 
+## Fase 11 — Lampião em inglês (concluída)
+- [x] `textos_en.py` com as mesmas chaves de `textos.py`; `textos.usar(idioma)`; `lampiao/idioma.py` (`--idioma` > `LAMPIAO_IDIOMA` > `idioma` do config > `pt-BR`); o `--help` sai no idioma escolhido
+- [x] Textos fixos movidos para `textos.py`: ações, mensagens das fontes, erros de config, CLI, bandeja, contexto, MCP e agendar; formatos de data e número por idioma; `<html lang>`
+- [x] `status.json` com `idioma` (schema); `gerar` usa o do status, salvo `--idioma`; chaves de ação iguais nos dois idiomas
+- [x] `config.example.en.toml` (empacotado), `README.en.md`, `gerar_demo.py --idioma en` e imagens em `docs/img/en/`
+- [x] `tests/test_idioma.py`: paridade de chaves e campos, painel/JSON/contexto/MCP/CLI sem palavras em português, precedência, valor inválido, chaves de ação, datas e números
+- [ ] Prova com leitor de tela e revisão do inglês por um falante nativo
+
 ## Registro
 - 2026-12-10: Fase 0 criada e publicada em github.com/estudio-max/lampiao (público); primeira CI verde.
 - 2026-12-10: Fase 1 implementada (config, fontes projetos/progresso/worktrees, ações, sanear, contrato v2 com schema, CLI `coletar`); 82 testes passando, ruff limpo.
@@ -103,3 +111,4 @@
 - 2026-12-11: Fase 9 implementada (painel como área de trabalho escura só com CSS); testes e ruff limpos. Provado em navegador: dica abaixo do ícone dentro da mesa, filtros por radio, âncora `#projetos`, ordem e texto sem CSS (captura). Não provado: leitor de tela, Firefox e Safari (usam `:has()` e `subgrid`), toque.
 - 2026-12-11: Fase 10 implementada (camada opcional de JavaScript no painel); testes, `node --test` e ruff limpos. Provado no navegador (Chromium) servido por `http.server`: janela (abrir, minimizar, restaurar, maximizar, arrastar, Esc devolve o foco), arrastar ícone com o mouse e `Alt+→` com anúncio, busca por `Ctrl+K`, esconder com contador e marca de escondidas, `?abrir=` e restauração do estado da recarga; sem erro no console sob a CSP. Não provado: leitor de tela, Firefox, Safari, toque (arrastar ícone ignora toque), recarga automática de 5 min esperando o tempo real.
 - 2026-12-11: Versão 0.3.0 (Fases 9 e 10).
+- 2026-12-11: Fase 11 implementada (idioma `pt-BR` e `en`: painel, ações, bandeja, contexto, MCP, CLI e exemplo de config); testes, `node --test` e ruff limpos. Provado no navegador (Chromium) o painel em inglês servido por `http.server`. O inglês não foi revisado por um falante nativo.

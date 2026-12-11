@@ -1,5 +1,7 @@
 """Monta, só como texto, o comando que agenda `lampiao atualizar`. Nunca cria nem executa nada."""
 
+from lampiao import textos as t
+
 NOME_TAREFA = "Lampião"
 MIN, MAX = 5, 1440
 # Intervalos que o cron expressa bem: divisores de 60 (a partir de 5), horas inteiras (1 a 23) e 1 dia.
@@ -37,18 +39,14 @@ def texto(plataforma, python, config, pasta, minutos):
             f"-RepetitionInterval (New-TimeSpan -Minutes {minutos})",
             f"Register-ScheduledTask -TaskName {_ps(NOME_TAREFA)} -Action $acao -Trigger $quando",
             "",
-            "Cole as três linhas acima no PowerShell (o Lampião não cria nada sozinho).",
-            f"Para remover depois: Unregister-ScheduledTask -TaskName {_ps(NOME_TAREFA)} -Confirm:$false",
+            t.AG_COLE_WINDOWS,
+            t.AG_REMOVER.format(tarefa=_ps(NOME_TAREFA)),
         ]
     else:
         n = min(CRON_VALIDOS, key=lambda v: (abs(v - minutos), v))
         linhas = []
         if n != minutos:
-            linhas.append(f"# {minutos} min não cabe no cron; arredondado para {n} min")
-        linhas += [f"{_cron(n)} {cmd} >/dev/null 2>&1", "", "Rode crontab -e e cole a linha acima."]
-    linhas += [
-        "",
-        "Aviso: as variáveis de ambiente das chaves de saldos (chave_env do config.toml) precisam existir "
-        "no ambiente do agendador ou do cron, não só no seu terminal.",
-    ]
+            linhas.append(t.AG_ARREDONDADO.format(minutos=minutos, n=n))
+        linhas += [f"{_cron(n)} {cmd} >/dev/null 2>&1", "", t.AG_COLE_CRON]
+    linhas += ["", t.AG_AVISO_ENV]
     return "\n".join(linhas) + "\n"

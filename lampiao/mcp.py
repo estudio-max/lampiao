@@ -7,47 +7,56 @@ from lampiao import __version__, contexto
 from lampiao import textos as t
 
 SUPORTADAS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
-INSTRUCOES = (
-    "Servidor só leitura do Lampião: os dados são os do último lampiao atualizar; nada é executado nem gravado."
-)
 MAX_ACOES = 50
 _VAZIO = {"type": "object", "properties": {}, "additionalProperties": False}
 _ANOTACOES = {"readOnlyHint": True, "openWorldHint": False}
-FERRAMENTAS = [
-    {
-        "name": "resumo",
-        "title": "Resumo do que precisa de você",
-        "description": "Visão geral: contagem de ações por gravidade e as mais importantes, de todos os projetos.",
-        "inputSchema": _VAZIO,
-        "annotations": _ANOTACOES,
-    },
-    {
-        "name": "acoes",
-        "title": "Ações que precisam de você",
-        "description": "Lista até 50 ações, da mais grave à menos, com filtro opcional por gravidade e projeto.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "gravidade": {"type": "string", "enum": list(t.GRAVIDADE), "description": "critica, aviso ou info"},
-                "projeto": {"type": "string", "description": "id do projeto"},
+
+
+def ferramentas():
+    """Lista de ferramentas no idioma ativo (montada a cada chamada, porque o idioma pode mudar)."""
+    return [
+        {
+            "name": "resumo",
+            "title": t.MCP_RESUMO_TITULO,
+            "description": t.MCP_RESUMO_DESC,
+            "inputSchema": _VAZIO,
+            "annotations": _ANOTACOES,
+        },
+        {
+            "name": "acoes",
+            "title": t.MCP_ACOES_TITULO,
+            "description": t.MCP_ACOES_DESC.format(max=MAX_ACOES),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "gravidade": {"type": "string", "enum": list(t.GRAVIDADE), "description": t.MCP_GRAVIDADE_DESC},
+                    "projeto": {"type": "string", "description": t.MCP_PROJETO_DESC},
+                },
+                "additionalProperties": False,
             },
-            "additionalProperties": False,
+            "annotations": _ANOTACOES,
         },
-        "annotations": _ANOTACOES,
-    },
-    {
-        "name": "projeto",
-        "title": "Situação de um projeto",
-        "description": "Progresso, git, ações e worktrees de um projeto, pelo id.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"id": {"type": "string", "description": "id do projeto"}},
-            "required": ["id"],
-            "additionalProperties": False,
+        {
+            "name": "projeto",
+            "title": t.MCP_PROJETO_TITULO,
+            "description": t.MCP_PROJETO_FERR_DESC,
+            "inputSchema": {
+                "type": "object",
+                "properties": {"id": {"type": "string", "description": t.MCP_PROJETO_DESC}},
+                "required": ["id"],
+                "additionalProperties": False,
+            },
+            "annotations": _ANOTACOES,
         },
-        "annotations": _ANOTACOES,
-    },
-]
+    ]
+
+
+def __getattr__(nome):  # `mcp.FERRAMENTAS` e `mcp.INSTRUCOES` continuam existindo, sempre no idioma ativo
+    if nome == "FERRAMENTAS":
+        return ferramentas()
+    if nome == "INSTRUCOES":
+        return t.MCP_INSTRUCOES
+    raise AttributeError(nome)
 
 
 class ErroFerramenta(Exception):
@@ -56,16 +65,16 @@ class ErroFerramenta(Exception):
 
 def _argumentos(args, permitidos, obrigatorios=()):
     if not isinstance(args, dict):
-        raise ErroFerramenta("Os argumentos devem ser um objeto.")
+        raise ErroFerramenta(t.MCP_ARGS_OBJETO)
     for k in args:
         if k not in permitidos:
-            raise ErroFerramenta(f"Argumento desconhecido: {k}.")
+            raise ErroFerramenta(t.MCP_ARG_DESCONHECIDO.format(nome=k))
     for k in obrigatorios:
         if not isinstance(args.get(k), str) or not args[k].strip():
-            raise ErroFerramenta(f"O argumento '{k}' é obrigatório e deve ser um texto.")
+            raise ErroFerramenta(t.MCP_ARG_OBRIGATORIO.format(nome=k))
     for k, v in args.items():
         if not isinstance(v, str):
-            raise ErroFerramenta(f"O argumento '{k}' deve ser um texto.")
+            raise ErroFerramenta(t.MCP_ARG_TEXTO.format(nome=k))
 
 
 def _resumo(status, args):
@@ -77,13 +86,13 @@ def _acoes(status, args):
     _argumentos(args, ("gravidade", "projeto"))
     grav, proj = args.get("gravidade"), args.get("projeto")
     if grav is not None and grav not in t.GRAVIDADE:
-        raise ErroFerramenta(f"'gravidade' deve ser um destes: {', '.join(t.GRAVIDADE)}.")
+        raise ErroFerramenta(t.MCP_GRAVIDADE_INVALIDA.format(valores=", ".join(t.GRAVIDADE)))
     acoes = [
         a
         for a in status["acoes"]
         if (grav is None or a["gravidade"] == grav) and (proj is None or a.get("projeto_id") == proj)
     ]
-    return "\n".join(contexto.linhas_acoes(acoes, MAX_ACOES)) or "Nenhuma ação encontrada."
+    return "\n".join(contexto.linhas_acoes(acoes, MAX_ACOES)) or t.MCP_NENHUMA_ACAO
 
 
 def _projeto(status, args):
@@ -110,7 +119,7 @@ def _resultado(id_, r):
 def _chamar(id_, params, caminho_status):
     if not isinstance(params, dict) or params.get("name") not in _IMPL:
         nome = params.get("name") if isinstance(params, dict) else None
-        return _erro(id_, -32602, f"Ferramenta desconhecida: {nome}")
+        return _erro(id_, -32602, t.MCP_FERRAMENTA_DESCONHECIDA.format(nome=nome))
     try:
         status, erro = contexto.carregar(caminho_status)
         if erro:
@@ -124,11 +133,11 @@ def _chamar(id_, params, caminho_status):
 def despachar(msg, caminho_status):
     """Resposta (dict) para uma mensagem JSON-RPC já decodificada, ou None se não há o que responder."""
     if not isinstance(msg, dict):
-        return _erro(None, -32600, "Requisição inválida")
+        return _erro(None, -32600, t.MCP_REQUISICAO_INVALIDA)
     id_ = msg.get("id")
     metodo = msg.get("method")
     if not isinstance(metodo, str):
-        return _erro(id_, -32600, "Requisição inválida: falta 'method'")
+        return _erro(id_, -32600, t.MCP_FALTA_METODO)
     if "id" not in msg:  # notificação: nunca se responde
         return None
     params = msg.get("params")
@@ -140,13 +149,13 @@ def despachar(msg, caminho_status):
                 "protocolVersion": pedida if pedida in SUPORTADAS else SUPORTADAS[0],
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "lampiao", "version": __version__},
-                "instructions": INSTRUCOES,
+                "instructions": t.MCP_INSTRUCOES,
             },
         )
     if metodo == "ping":
         return _resultado(id_, {})
     if metodo == "tools/list":
-        return _resultado(id_, {"tools": FERRAMENTAS})
+        return _resultado(id_, {"tools": ferramentas()})
     if metodo == "tools/call":
         return _chamar(id_, params, caminho_status)
     return _erro(id_, -32601, "Method not found")
@@ -166,7 +175,7 @@ def servir(entrada, saida, caminho_status):
         except ValueError:  # JSON inválido ou UTF-8 inválido
             resp = _erro(None, -32700, "Parse error")
         except Exception as e:  # nada derruba o servidor; o detalhe vai para o stderr, nunca para o stdout
-            print(f"lampiao mcp: erro interno ({type(e).__name__}: {e})", file=sys.stderr)
+            print(t.MCP_ERRO_INTERNO.format(tipo=type(e).__name__, erro=e), file=sys.stderr)
             resp = _erro(None, -32603, "Internal error")
         if resp is not None:
             saida.write(_linha(resp))

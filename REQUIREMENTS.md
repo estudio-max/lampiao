@@ -26,6 +26,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RF13 | `lampiao contexto [projeto]`: resumo curto em Markdown do último status, para hook de início de sessão de agente (nunca falha, nunca coleta) | Média | implementado |
 | RF14 | Visual de área de trabalho: papel de parede escuro, projetos como ícones (tipo, anel de progresso, selo e forma de estado, linha de estado em texto), janelas de vidro, barra de tarefas fixa com contadores, dica e filtros só com CSS; sem recurso externo (a camada de JavaScript é opcional: RF15), conteúdo inteiro e na ordem sem CSS, contraste ≥ 4,5:1, foco visível, uma coluna abaixo de 1100 px, movimento desligado com `prefers-reduced-motion` | Média | implementado |
 | RF15 | Camada opcional de JavaScript no painel (melhoria progressiva): sem JS o painel é o do RF14. Com JS: janela flutuante do projeto (arrastar, redimensionar, minimizar para a barra, maximizar, Esc), ordem dos ícones arrastável ou por `Alt+←/→` com anúncio, busca rápida (`Ctrl+K` e `/`), esconder itens só neste navegador (`localStorage`, com o comando permanente à vista), idade dos dados e selo de dados antigos, recarga automática pausável. Um único `<script>` inline (`lampiao/painel.js`) com CSP por hash e sem `connect-src`; sem `innerHTML`, `eval`, `fetch` e afins; o conteúdo nunca nasce do JS; CSS que só serve ao JS fica atrás de `html.js`; `prefers-reduced-motion` respeitado; tudo por teclado | Média | implementado |
+| RF16 | Idioma: tudo o que o usuário lê (painel com e sem JS, ações, bandeja, `contexto`, servidor MCP, mensagens e `--help` da CLI, `exemplo-config`) sai em `pt-BR` (padrão) ou `en`. Escolha: `--idioma` > `LAMPIAO_IDIOMA` > `idioma` no `config.toml` > `pt-BR`, sem detectar o sistema; valor inválido = erro, código 2. O `status.json` guarda `idioma`; as ações nascem na coleta já no idioma escolhido e suas chaves (`lampiao ocultar`) não mudam entre idiomas; `gerar` usa o idioma do status, salvo `--idioma`. Datas `AAAA-MM-DD` e ponto decimal em inglês | Média | implementado |
 
 ### Requisitos não funcionais
 | ID | Requisito | Status |
@@ -36,7 +37,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RNF4 | Segredos só em variável de ambiente ou arquivo do usuário fora do repositório; filtro de saída provado por teste | implementado |
 | RNF5 | Painel acessível: conteúdo inteiro no HTML, legível sem JS e sem CSS, estado nunca só por cor, teclado | implementado (provado no navegador) |
 | RNF6 | Funciona em Linux, Windows e macOS (CI nos três) | implementado (CI verde nos três) |
-| RNF7 | Textos em português primeiro, reunidos num único módulo | parcial (textos do painel em `textos.py`; textos de ações e CLI ainda no código; migrar só se houver tradução) |
+| RNF7 | Textos em português primeiro, reunidos num único módulo (`textos.py`), com tradução em `textos_en.py` de mesmas chaves | implementado (RF16) |
 
 ## Fora de escopo
 - Executar, disparar ou orquestrar agentes.

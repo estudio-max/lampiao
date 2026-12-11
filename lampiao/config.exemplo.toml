@@ -1,6 +1,10 @@
 # Configuração do Lampião. Salve como ~/.config/lampiao/config.toml
 # (ou aponte outro caminho com --config ou com a variável LAMPIAO_CONFIG).
 
+# Idioma do painel, das ações e das mensagens: "pt-BR" (padrão) ou "en". A opção --idioma e a variável de
+# ambiente LAMPIAO_IDIOMA vencem esta chave. Fica no topo do arquivo, antes de qualquer [tabela].
+# idioma = "en"
+
 # Pastas que contêm seus projetos (um nível: cada subpasta é um projeto). Obrigatória.
 raizes = ["~/projetos"]
 

@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from lampiao import __version__, sanear
+from lampiao import textos as t
 
 MAX_PAGINAS = 20
 CAMPOS = ("moeda", "saldo", "gasto_30d", "consumo_dia", "dias_restantes", "atualizado_em", "aviso")
@@ -49,31 +50,31 @@ def ler_registro(caminho):
     try:
         bruto = tomllib.loads(p.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        raise ErroSaldo(f"arquivo de registro não encontrado: {p.name}") from None
+        raise ErroSaldo(t.SAL_ARQ_NAO_ENCONTRADO.format(nome=p.name)) from None
     except (OSError, UnicodeDecodeError):
-        raise ErroSaldo(f"não consegui ler o arquivo de registro: {p.name}") from None
+        raise ErroSaldo(t.SAL_ARQ_ILEGIVEL.format(nome=p.name)) from None
     except tomllib.TOMLDecodeError as e:
-        raise ErroSaldo(f"TOML inválido no registro: {e}") from None
+        raise ErroSaldo(t.SAL_TOML_INVALIDO.format(erro=e)) from None
     itens = bruto.get("registro", [])
     if not isinstance(itens, list) or not all(isinstance(x, dict) for x in itens):
-        raise ErroSaldo("'registro' deve ser uma lista de tabelas: [[registro]].")
+        raise ErroSaldo(t.SAL_REGISTRO_LISTA)
     contas = {}
     for n, x in enumerate(itens, 1):
-        onde = f"[[registro]] nº {n}"
+        onde = t.SAL_ONDE.format(n=n)
         nome, moeda, saldo, recarga = x.get("nome"), x.get("moeda"), x.get("saldo"), x.get("recarga", 0)
         d = x.get("data")
         if not isinstance(nome, str) or not nome.strip():
-            raise ErroSaldo(f"{onde}: 'nome' deve ser um texto não vazio.")
+            raise ErroSaldo(t.SAL_NOME.format(onde=onde))
         if isinstance(d, datetime):
             d = d.date()
         if not isinstance(d, date):
-            raise ErroSaldo(f"{onde}: 'data' deve ser uma data TOML, sem aspas (ex.: data = 2026-12-01).")
+            raise ErroSaldo(t.SAL_DATA.format(onde=onde))
         if not _numero(saldo):
-            raise ErroSaldo(f"{onde}: 'saldo' deve ser um número.")
+            raise ErroSaldo(t.SAL_SALDO.format(onde=onde))
         if not isinstance(moeda, str) or not moeda.strip():
-            raise ErroSaldo(f"{onde}: 'moeda' deve ser um texto não vazio (ex.: \"USD\").")
+            raise ErroSaldo(t.SAL_MOEDA.format(onde=onde))
         if not _numero(recarga) or recarga < 0:
-            raise ErroSaldo(f"{onde}: 'recarga' deve ser um número maior ou igual a zero.")
+            raise ErroSaldo(t.SAL_RECARGA.format(onde=onde))
         contas.setdefault(nome, []).append(
             {"data": d, "saldo": float(saldo), "moeda": moeda.strip().upper(), "recarga": float(recarga)}
         )
@@ -149,7 +150,7 @@ def interpretar_openrouter(resp):
 def interpretar_deepseek(resp):
     infos = resp["balance_infos"]
     if not infos:
-        raise ErroSaldo("resposta sem saldo")
+        raise ErroSaldo(t.SAL_RESP_SEM_SALDO)
     b = next((i for i in infos if i.get("currency") == "USD"), infos[0])
     r = {
         "moeda": str(b["currency"]).upper(),
@@ -158,7 +159,7 @@ def interpretar_deepseek(resp):
         "consumo_dia": None,
     }
     if resp.get("is_available") is False:
-        r["aviso"] = "conta sem saldo disponível para uso"
+        r["aviso"] = t.SAL_SEM_SALDO
     return r
 
 
@@ -186,7 +187,7 @@ def _anthropic(chave, buscar, agora):
     paginas, truncado = _paginar(url, cab, buscar)
     r = interpretar_anthropic(paginas)
     if truncado:
-        r["aviso"] = f"gasto parcial: mais de {MAX_PAGINAS} páginas de resposta"
+        r["aviso"] = t.SAL_GASTO_PARCIAL.format(n=MAX_PAGINAS)
     return r
 
 
@@ -196,7 +197,7 @@ def _openai(chave, buscar, agora):
     paginas, truncado = _paginar(url, {"Authorization": f"Bearer {chave}"}, buscar)
     r = interpretar_openai(paginas)
     if truncado:
-        r["aviso"] = f"gasto parcial: mais de {MAX_PAGINAS} páginas de resposta"
+        r["aviso"] = t.SAL_GASTO_PARCIAL.format(n=MAX_PAGINAS)
     return r
 
 
@@ -223,7 +224,7 @@ def _conta_api(conta, buscar, ambiente, agora):
     chave = (ambiente.get(var) or "").strip()
     try:
         if not chave:
-            raise ErroSaldo(f"variável de ambiente {var} não definida")
+            raise ErroSaldo(t.SAL_VAR_NAO_DEFINIDA.format(var=var))
         campos = PROVEDORES[prov](chave, buscar, agora)
         campos["dias_restantes"] = _previsao(campos["saldo"], campos["consumo_dia"])
         campos["atualizado_em"] = agora.astimezone().isoformat(timespec="seconds")
@@ -231,7 +232,7 @@ def _conta_api(conta, buscar, ambiente, agora):
     except ErroSaldo as e:
         msg = str(e)
     except Exception:  # resposta fora do formato esperado; só o tipo, nunca o conteúdo
-        msg = f"resposta inesperada de {prov}"
+        msg = t.SAL_RESP_INESPERADA.format(provedor=prov)
     if chave:
         msg = msg.replace(chave, sanear.OCULTO)
     return _item("api", prov, erro=sanear.sanear(msg)[:200])
@@ -257,5 +258,5 @@ def coletar(cfg, buscar=buscar, ambiente=os.environ, hoje=None, agora=None):
             for nome, entradas in ler_registro(c["registro"]).items():
                 por(nome, _item("manual", **interpretar_registro(entradas, hoje)))
         except ErroSaldo as e:
-            por("Registro manual", _item("manual", erro=sanear.sanear(str(e))[:200]))
+            por(t.SAL_REGISTRO_MANUAL, _item("manual", erro=sanear.sanear(str(e))[:200]))
     return saida

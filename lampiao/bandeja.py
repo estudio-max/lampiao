@@ -7,7 +7,7 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 
-from lampiao import config, sanear, textos
+from lampiao import config, idioma, sanear, textos
 
 MIN, MAX = 5, 1440
 LIMITE_TITULO = 127  # limite da dica do ícone no Windows
@@ -92,7 +92,7 @@ def _laco(icon, cfg_arquivo, pasta, minutos, acordar, parar, ocupado):
         try:
             rc, status, erro = atualizar(cfg_arquivo, pasta, imprimir=False)
             if rc:
-                erro = erro or f"código {rc}"
+                erro = erro or textos.BANDEJA_CODIGO.format(rc=rc)
         except Exception as e:  # nunca derruba o ícone
             status, erro = None, f"{type(e).__name__}: {e}"
         ocupado.clear()
@@ -147,16 +147,14 @@ def rodar(cfg_arquivo, pasta, minutos):
 
 
 def argumentos(p):
-    p.add_argument("--config", help="caminho do config.toml")
-    p.add_argument("--pasta", help="pasta de saída de status.json e painel.html (padrão: a pasta do config.toml)")
-    p.add_argument(
-        "--minutos", type=int, default=60, help=f"intervalo entre atualizações, de {MIN} a {MAX} (padrão: 60)"
-    )
+    p.add_argument("--config", help=textos.CLI_H_CONFIG)
+    p.add_argument("--pasta", help=textos.CLI_H_PASTA)
+    p.add_argument("--minutos", type=int, default=60, help=textos.BANDEJA_H_MINUTOS.format(min=MIN, max=MAX))
 
 
 def executar(args):
     if not MIN <= args.minutos <= MAX:
-        print(f"lampiao: --minutos deve ser um inteiro entre {MIN} e {MAX}.", file=sys.stderr)
+        print(f"lampiao: {textos.CLI_MINUTOS_ERRO.format(min=MIN, max=MAX)}", file=sys.stderr)
         return 2
     try:
         config.carregar(args.config)
@@ -175,9 +173,16 @@ def executar(args):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="lampiao-bandeja", description="Ícone do Lampião na bandeja do sistema.")
+    argv = sys.argv[1:] if argv is None else list(argv)
+    fixado, rc = idioma.preparar(argv)
+    if rc:
+        return rc
+    p = argparse.ArgumentParser(prog="lampiao-bandeja", description=textos.BANDEJA_DESCRICAO)
     argumentos(p)
-    return executar(p.parse_args(argv))
+    p.add_argument("--idioma", default=argparse.SUPPRESS, help=textos.CLI_H_IDIOMA)
+    args = p.parse_args(argv)
+    idioma.aplicar_config(args.config, fixado)
+    return executar(args)
 
 
 if __name__ == "__main__":

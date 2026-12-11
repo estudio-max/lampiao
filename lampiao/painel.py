@@ -17,7 +17,8 @@ from importlib import resources
 from pathlib import Path
 
 from lampiao import textos as t
-from lampiao.acoes import ORDEM, chave, slug, valor_pt
+from lampiao.acoes import ORDEM, chave, pl, slug
+from lampiao.acoes import valor as formatar_valor
 
 DIAS_INATIVO = 30
 URGENTE_DIAS = 3  # saldo que acaba em menos de 3 dias fica vermelho, mesmo fora do limiar de alerta
@@ -270,7 +271,7 @@ def _e(v):
 
 def _data(iso):
     try:
-        return datetime.fromisoformat(iso).strftime("%d/%m/%Y %H:%M")
+        return datetime.fromisoformat(iso).strftime(t.FORMATO_DATA_HORA)
     except (TypeError, ValueError):
         return str(iso)
 
@@ -337,20 +338,20 @@ def _progresso(p):
     if total == 0:
         return t.SEM_PASSOS
     pct = round(100 * p["concluido"] / total)
-    s = f"{p['concluido']} de {total} concluídos ({pct}%)"
+    s = t.PROG_CONCLUIDOS.format(c=p["concluido"], total=total, pct=pct)
     if p["bloqueado"]:
-        s += f", {p['bloqueado']} bloqueado" + ("s" if p["bloqueado"] > 1 else "")
-    s = f"{_e(s)} — fonte: {_e(p['fonte'])}"
+        s += ", " + (t.CTX_BLOQUEADO_UM if p["bloqueado"] == 1 else t.CTX_BLOQUEADOS.format(n=p["bloqueado"]))
+    s = t.PROG_FONTE.format(texto=_e(s), fonte=_e(p["fonte"]))
     s += f'<br><progress value="{p["concluido"]}" max="{total}">{pct}%</progress>'
     ch = [
-        f"<li>{_e(c['nome'])}: {c['concluido']} de {c['concluido'] + c['pendente']}</li>"
+        f"<li>{_e(t.PROG_CHANGE.format(nome=c['nome'], c=c['concluido'], total=c['concluido'] + c['pendente']))}</li>"
         for c in p.get("changes_ativas", []) + p.get("features", [])
     ]
     extra = []
     if p.get("changes_arquivadas"):
-        extra.append(f"{p['changes_arquivadas']} changes arquivadas")
+        extra.append(t.PROG_ARQUIVADAS.format(n=p["changes_arquivadas"]))
     if p.get("specs"):
-        extra.append(f"{p['specs']} specs")
+        extra.append(t.PROG_SPECS.format(n=p["specs"]))
     if extra:
         ch.append(f"<li>{', '.join(extra)}</li>")
     return s + (f"<ul>{''.join(ch)}</ul>" if ch else "")
@@ -362,9 +363,9 @@ def _linha_projeto(p, s):
         branch = alt = t.SEM_GIT
     else:
         branch = _e(g["branch"])
-        alt = f"{g['sujo']} não commitadas" if g["sujo"] else t.LIMPO
+        alt = t.DICA_GIT_SUJO.format(n=g["sujo"]) if g["sujo"] else t.LIMPO
         if g["a_frente"] > 0:
-            alt += f", {g['a_frente']} à frente"
+            alt += ", " + t.DICA_GIT_FRENTE.format(n=g["a_frente"])
     cel = _progresso(p["progresso"])
     return (
         f'<tr id="detalhe-{_e(s)}"><th scope="row">{_e(p["nome"])}</th>'
@@ -441,7 +442,10 @@ def _dica(p, f, acs):
     if g is None:
         git = t.SEM_GIT
     else:
-        partes = [f"branch {_e(g['branch'])}", t.DICA_GIT_SUJO.format(n=g["sujo"]) if g["sujo"] else t.LIMPO]
+        partes = [
+            t.CTX_BRANCH.format(nome=_e(g["branch"])),
+            t.DICA_GIT_SUJO.format(n=g["sujo"]) if g["sujo"] else t.LIMPO,
+        ]
         if g["a_frente"] > 0:
             partes.append(t.DICA_GIT_FRENTE.format(n=g["a_frente"]))
         git = " · ".join(partes)
@@ -630,7 +634,7 @@ def _quando_saldo(iso):
     """Data (registro manual) ou data e hora (API)."""
     if not iso:
         return t.SEM_VALOR
-    texto = datetime.fromisoformat(iso).strftime("%d/%m/%Y") if len(iso) == 10 else _data(iso)
+    texto = datetime.fromisoformat(iso).strftime(t.FORMATO_DATA) if len(iso) == 10 else _data(iso)
     return f'<time datetime="{_e(iso)}">{_e(texto)}</time>'
 
 
@@ -641,10 +645,10 @@ def _previsao(nome, s, gerado, urgentes):
     if dias <= 0:
         return f"<strong>{t.PREVISAO_ESGOTADO}</strong>"
     n = max(1, round(dias))
-    texto = t.PREVISAO_ACABA.format(n=f"{n} dia" + ("" if n == 1 else "s"))
+    texto = t.PREVISAO_ACABA.format(n=pl(n, t.DIA_UM, t.DIA_VARIOS))
     try:
         quando = datetime.fromisoformat(gerado).date() + timedelta(days=round(dias))
-        texto += f" ({quando.strftime('%d/%m/%Y')})"
+        texto += f" ({quando.strftime(t.FORMATO_DATA)})"
     except ValueError:
         pass
     texto = _e(texto)
@@ -675,7 +679,7 @@ def _saldos(status):
         else:
 
             def valor(v, m=s["moeda"]):
-                return t.SEM_VALOR if v is None else _e(valor_pt(v, m))
+                return t.SEM_VALOR if v is None else _e(formatar_valor(v, m))
 
             vals = [
                 valor(s["saldo"]),
@@ -707,7 +711,11 @@ def _ocultos(status):
 def _fontes(status):
     li = []
     for n, v in status.get("fontes", {}).items():
-        li.append(f"<li>{_e(n)}: ok</li>" if v == "ok" else f"<li>{_e(n)}: erro — {_e(v['erro'])}</li>")
+        li.append(
+            f"<li>{_e(t.FONTE_OK.format(nome=n))}</li>"
+            if v == "ok"
+            else f"<li>{_e(t.FONTE_ERRO.format(nome=n, erro=v['erro']))}</li>"
+        )
     return _janela("fontes", t.SECAO_FONTES, f"<ul>{''.join(li)}</ul>")
 
 
@@ -748,9 +756,13 @@ def _camada_js():
 def gerar(status, js=True):
     sl = _slugs([p for p in status.get("projetos", []) if not p.get("oculto")])
     gerado = status.get("gerado_em", "")
+    quando = f'<time datetime="{_e(gerado)}">{_e(_data(gerado))}</time>'
     topo = (
-        f'<p class="mut">Gerado em <time datetime="{_e(gerado)}">{_e(_data(gerado))}</time> · '
-        f"versão {_e(status.get('lampiao', ''))} · coleta em {_e(status.get('duracao_s', 0))} s</p>"
+        '<p class="mut">'
+        + t.TOPO_GERADO.format(
+            quando=quando, versao=_e(status.get("lampiao", "")), duracao=_e(status.get("duracao_s", 0))
+        )
+        + "</p>"
     )
     tem_rotinas = "rotinas" in status
     rot = _rotinas(status) if tem_rotinas else ""
@@ -771,7 +783,7 @@ def gerar(status, js=True):
     meta, dados, script = _camada_js() if js else ("", "", "")
     classe = ' class="sem-js"' if js else ""
     return (
-        f'<!DOCTYPE html>\n<html lang="pt-BR"{classe}><head><meta charset="utf-8">{meta}'
+        f'<!DOCTYPE html>\n<html lang="{t.LANG_HTML}"{classe}><head><meta charset="utf-8">{meta}'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{t.TITULO_PAGINA}</title><style>{CSS}{CSS_JS if js else ''}</style></head><body>"
         f'<a class="pular" href="#conteudo">{t.PULAR}</a>'
