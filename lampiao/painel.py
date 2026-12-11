@@ -78,6 +78,8 @@ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
 .barra nav a:hover{background:rgba(255,255,255,.16)}
 .contadores{order:2;margin:0 0 0 auto;white-space:nowrap;display:flex;flex-wrap:wrap;align-items:center}
 .contadores .selo{margin-bottom:0}
+.mesa>li{min-width:0}
+.mesa .selo{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .barra header>.mut{order:3;margin:0;font-size:.78rem;line-height:1.25;max-width:19rem}
 /* grade da área de trabalho: a ordem do HTML não muda, só as áreas */
 main{display:grid;gap:1.25rem;max-width:105rem;margin:0 auto;grid-template-columns:minmax(0,1fr) 34rem;
@@ -201,6 +203,10 @@ html.js .tb-janelas{display:flex;flex-wrap:wrap;gap:.35rem}
 html.js .tb-min{max-width:11rem;overflow:hidden;text-overflow:ellipsis}
 html.js .dados-antigos{margin:0}
 html.js .btn-esconder{margin-top:.4rem;font-size:.75rem;padding:.1rem .5rem}
+html.js .mesa>li{position:relative}
+html.js .mesa .btn-esconder{position:absolute;top:.2rem;left:.2rem;margin:0;opacity:0;transition:opacity .15s}
+html.js .mesa>li:hover .btn-esconder,html.js .mesa>li:focus-within .btn-esconder{opacity:1}
+@media (hover:none){html.js .mesa .btn-esconder{opacity:1}}
 html.js .mesa>li{user-select:none}
 html.js .mesa>li.arrastando{opacity:.6;box-shadow:0 12px 28px rgba(0,0,0,.5);z-index:5}
 html.js .mesa.em-arraste{cursor:grabbing}

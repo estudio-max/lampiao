@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- Painel: o botão "Esconder" dos ícones só aparece ao passar o mouse ou focar o ícone (em telas de toque fica visível), e selos longos como "WORKTREE DE …" quebram linha dentro da coluna em vez de invadir a janela ao lado. Achados com os 106 projetos reais.
+
 ## 0.3.0 — 2026-12-11
 
 - **Fase 10, camada opcional de JavaScript no painel:** janela flutuante por projeto (arrastar, redimensionar, minimizar, maximizar, Esc), ordem dos ícones arrastável ou por `Alt+←/→`, busca rápida (`Ctrl+K` e `/`), esconder itens só neste navegador, idade dos dados com selo "dados antigos" e recarga automática pausável. Um único script inline (`lampiao/painel.js`) com CSP por hash, sem rede; sem JavaScript o painel continua exatamente o da Fase 9. Testes de lógica em `node --test tests/js/` (rodam na CI).
