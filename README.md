@@ -1,24 +1,63 @@
 # Lampião
 
-Painel local que observa vários projetos trabalhados com agentes de IA e mostra **o que precisa de você**: progresso, trabalho de agentes não salvo, rotinas que falharam e consumo de créditos. Funciona com qualquer método (`STEPS.md`, OpenSpec, lista de tarefas) e **nunca executa nada**: só lê e sugere.
+Painel local que mostra **o que precisa de você** nos seus projetos trabalhados com agentes de IA: trabalho não salvo, progresso, rotinas que falharam e consumo de créditos. Funciona com qualquer método (`STEPS.md`, OpenSpec, lista de tarefas). Gera um arquivo HTML único e **nunca executa nada**: só lê e sugere.
 
-> Em construção. A coleta (Fases 1 e 2) grava o `status.json` e o painel HTML estático (Fase 3) já é gerado a partir dele. As rotinas (Fase 4) já são lidas; os saldos (Fase 5) também. Veja `STEPS.md`.
+## Instalação
 
-## Uso
+Requer Python 3.11 ou mais recente.
 
 ```
-python -m pip install -e .
+pipx install git+https://github.com/estudio-max/lampiao
+```
+
+Alternativa, sem o pipx:
+
+```
+python -m pip install git+https://github.com/estudio-max/lampiao
+```
+
+## Primeiros passos
+
+```
 mkdir -p ~/.config/lampiao
 lampiao exemplo-config > ~/.config/lampiao/config.toml   # edite: raizes = ["~/projetos"]
-lampiao coletar                                          # grava status.json na pasta atual
-lampiao gerar                                            # lê status.json e grava painel.html
+lampiao atualizar                                        # coleta e gera o painel
 ```
 
-`lampiao coletar --config caminho.toml --saida status.json` escolhe a configuração e o arquivo de saída (também vale a variável `LAMPIAO_CONFIG`). O progresso vem, em ordem, de `openspec/` (changes ativas, arquivadas e specs), `STEPS.md`, `TODO.md` ou `TASKS.md`: vale a primeira fonte que existir na pasta do projeto, e a ordem se muda em `progresso_ordem` no config. Uma change do OpenSpec com todas as tarefas feitas vira a ação "Change pronta para arquivar", que só mostra o comando `openspec archive`. `lampiao gerar --status status.json --saida painel.html` gera o painel (HTML único, sem JavaScript e sem recursos externos). Códigos de saída: 0 ok, 2 erro de configuração, 3 a verificação de segredos barrou a gravação, 4 status ausente, inválido ou fora do contrato v2. O Lampião só lê e sugere comandos; nunca os executa.
+1. `exemplo-config` imprime um `config.toml` comentado. O único campo obrigatório é `raizes`: as pastas que contêm seus projetos (cada subpasta é um projeto).
+2. `lampiao atualizar` grava `status.json` e `painel.html` na pasta do `config.toml` (use `--pasta` para outra). `--config` escolhe outro arquivo de configuração; a variável `LAMPIAO_CONFIG` também vale.
+3. Abra o `painel.html` no navegador.
 
-### Rotinas (opcional)
+O progresso vem, em ordem, de `openspec/` (changes ativas, arquivadas e specs), `STEPS.md`, `TODO.md` ou `TASKS.md`: vale a primeira fonte que existir na pasta do projeto, e a ordem se muda em `progresso_ordem`. Uma change do OpenSpec com todas as tarefas feitas vira a ação "Change pronta para arquivar", que só mostra o comando `openspec archive`.
 
-A fonte `rotinas` não vem ligada: acrescente-a a `fontes` no config (`fontes = ["projetos", "progresso", "worktrees", "rotinas"]`). No Windows lê o Agendador de Tarefas (fora de `\Microsoft\`); no Linux e no macOS lê `crontab -l`. O cron não registra resultado, então só o Windows aponta falha. Para servidores remotos, descreva cada um (o Lampião roda um único `crontab -l` por servidor e por coleta, com `BatchMode=yes`: precisa de chave SSH já configurada e nunca pede senha). O painel mostra só o `nome`, nunca o `destino`:
+Os passos também existem separados: `lampiao coletar [--saida status.json]` e `lampiao gerar [--status status.json] [--saida painel.html]`.
+
+## Agendar
+
+```
+lampiao agendar [--minutos 60]
+```
+
+Imprime o comando de agendamento para o seu sistema (`schtasks` no Windows, uma linha de `crontab` nos demais) e **não cria nada**: você cola e roda. `--minutos` vai de 5 a 1440 (padrão 60); no cron, valores que não cabem são arredondados e a saída avisa. As variáveis de ambiente das chaves de saldos precisam existir no ambiente do agendador ou do cron, não só no seu terminal.
+
+## Ocultar
+
+Para parar de ver um alerta ou um projeto sem apagar nada:
+
+```
+lampiao ocultar git-sujo:meu-projeto     # chave de uma ação (aparece em cada ação do painel)
+lampiao ocultar meu-projeto              # id de um projeto: some da tabela e seus alertas também
+lampiao ocultar --listar
+lampiao ocultar --desfazer meu-projeto
+```
+
+Os itens ficam em `ocultos.txt`, na pasta do `config.toml` (um por linha; `#` comenta). O painel avisa quantos alertas estão ocultos e lista os itens na seção "Ocultos", com o comando para reexibir.
+
+## Fontes opcionais
+
+### Rotinas
+
+A fonte `rotinas` não vem ligada: acrescente-a a `fontes` no config (`fontes = ["projetos", "progresso", "worktrees", "rotinas"]`). No Windows lê o Agendador de Tarefas (fora de `\Microsoft\`); no Linux e no macOS lê `crontab -l`. O cron não registra resultado, então só o Windows aponta falha. Para servidores remotos, descreva cada um (um único `crontab -l` por servidor e por coleta, com `BatchMode=yes`: precisa de chave SSH já configurada e nunca pede senha). O painel mostra só o `nome`, nunca o `destino`:
 
 ```
 [rotinas]
@@ -30,9 +69,9 @@ nome = "servidor-a"
 destino = "usuario@servidor-a.exemplo"
 ```
 
-### Saldos (opcional)
+### Saldos
 
-A fonte `saldos` não vem ligada: acrescente-a a `fontes` no config. Ela junta APIs de provedores e um registro manual, calcula o consumo por dia e prevê em quantos dias o saldo acaba (`alerta_dias`, padrão 7, define quando isso vira aviso; saldo esgotado é crítico). A Anthropic e a OpenAI exigem chave de **administrador** da organização e informam só o **gasto** dos últimos 30 dias, não o saldo; OpenRouter (só se a chave tiver limite) e DeepSeek informam o saldo. Planos por assinatura (Claude Pro/Max, ChatGPT Plus) e outros provedores entram pelo registro manual. Os valores são informativos: confira no site do provedor.
+A fonte `saldos` também é opt-in. Junta APIs de provedores e um registro manual, calcula o consumo por dia e prevê em quantos dias o saldo acaba (`alerta_dias`, padrão 7, define quando isso vira aviso; saldo esgotado é crítico). A Anthropic e a OpenAI exigem chave de **administrador** da organização e informam só o **gasto** dos últimos 30 dias, não o saldo; OpenRouter (só se a chave tiver limite) e DeepSeek informam o saldo. Assinaturas (Claude Pro/Max, ChatGPT Plus) e outros provedores entram pelo registro manual. Os valores são informativos: confira no site do provedor.
 
 ```
 [saldos]
@@ -45,7 +84,7 @@ nome = "DeepSeek"
 chave_env = "DEEPSEEK_API_KEY"
 ```
 
-O registro manual é um arquivo seu, com uma anotação por bloco (veja o exemplo comentado em `lampiao exemplo-config`):
+O registro manual é um arquivo seu, com uma anotação por bloco (exemplo comentado em `lampiao exemplo-config`):
 
 ```
 [[registro]]
@@ -56,20 +95,36 @@ moeda = "USD"
 recarga = 20.00   # opcional: recarregado nessa data, antes de anotar o saldo
 ```
 
-**Segurança das chaves:** a chave nunca vai no config, no `status.json`, no painel nem em log ou mensagem de erro. O config guarda só o **nome** da variável de ambiente (`chave_env`; um valor que pareça uma chave é recusado). A chave é lida do ambiente na hora e usada só no cabeçalho da requisição, e as mensagens de erro passam pelo filtro de segredos. Defina a variável no ambiente em que o `lampiao coletar` roda (no agendador ou no cron, não só no seu terminal).
+## Segurança e privacidade
+
+- O Lampião **nunca executa** os comandos que sugere; só os exibe. `lampiao agendar` também só imprime.
+- As chaves de API ficam **só em variável de ambiente**. O config guarda apenas o **nome** da variável (`chave_env`; um valor que pareça uma chave é recusado). A chave é lida na hora, vai só no cabeçalho da requisição e nunca aparece no config, no `status.json`, no painel nem em log ou erro.
+- Um filtro de segredos (URLs, `token=`, prefixos de chave) limpa as mensagens e barra a gravação se algo suspeito sobrar.
+- O painel é HTML estático: sem JavaScript e sem recursos externos. O `status.json` e o painel não trazem o nome da máquina nem o destino do SSH.
+
+## Códigos de saída
+
+| Código | Significado |
+|---|---|
+| 0 | ok |
+| 2 | erro de configuração ou de uso (config ausente ou inválido, argumento inválido) |
+| 3 | a verificação de segredos barrou a gravação |
+| 4 | status ausente, inválido, fora do contrato v2 ou malformado (`gerar`) |
+
+## Contrato do `status.json`
+
+O `status.json` segue o contrato v2, descrito em JSON Schema em [`lampiao/schema/status-v2.json`](lampiao/schema/status-v2.json). Outras ferramentas podem ler o arquivo sem depender do painel.
 
 ## Desenvolvimento
 
-Requer Python 3.11 ou mais recente.
-
 ```
-python -m pip install -e . pytest ruff
+python -m pip install -e . pytest ruff jsonschema
 python -m pytest -q
 python -m ruff check .
-python -m lampiao --version
+python -m ruff format --check .
 ```
 
-Documentação: `REQUIREMENTS.md` (o que faz), `ARCHITECTURE.md` (como é feito), `STEPS.md` (em que ponto está).
+Documentação: `REQUIREMENTS.md` (o que faz), `ARCHITECTURE.md` (como é feito), `STEPS.md` (em que ponto está), `CHANGELOG.md`.
 
 ## Licença
 

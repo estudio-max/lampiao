@@ -24,3 +24,44 @@ jobs:
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m pytest -q
+
+  pacote:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Gerar o wheel
+        run: python -m pip wheel . --no-deps -w dist
+      - name: Instalar o wheel num venv limpo
+        run: |
+          python -m venv venv
+          if [ -d venv/Scripts ]; then BIN=venv/Scripts; else BIN=venv/bin; fi
+          echo "BIN=$BIN" >> "$GITHUB_ENV"
+          "$BIN/python" -m pip install dist/*.whl
+      - name: Versão
+        run: |
+          "$BIN/lampiao" --version | tee versao.txt
+          grep -qx "lampiao 0.1.0" versao.txt
+      - name: Atualizar com a configuração de exemplo
+        run: |
+          mkdir projetos
+          "$BIN/lampiao" exemplo-config > cfg.toml
+          python - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("cfg.toml")
+          t = p.read_text(encoding="utf-8")
+          t = re.sub(r"(?m)^raizes\s*=.*$", 'raizes = ["' + pathlib.Path("projetos").resolve().as_posix() + '"]', t, count=1)
+          p.write_text(t, encoding="utf-8")
+          PY
+          "$BIN/lampiao" atualizar --config cfg.toml --pasta saida
+          test -f saida/painel.html
+          grep -F "<h1>Lampião</h1>" saida/painel.html

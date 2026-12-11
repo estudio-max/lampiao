@@ -41,6 +41,14 @@
 - [x] Testes sem rede (socket bloqueado em todos os testes)
 - [x] Prova real com registro manual (consumo e previsão conferidos à mão; conta de API sem variável vira aviso claro); painel com e sem CSS
 ## Fase 6 — Empacotamento e documentação
+- [x] `lampiao atualizar` (coleta e painel numa chamada; `config.caminho` público)
+- [x] `lampiao agendar` (só imprime: `schtasks` no Windows, crontab nos demais; intervalo de 5 a 1440 min)
+- [x] `lampiao ocultar` (RF9): `ocultos.txt`, efeito em `coleta.montar`, painel e schema
+- [x] Pacote 0.1.0: `pyproject.toml` completo, `CHANGELOG.md`, wheel com `config.exemplo.toml` e `schema/*.json` conferido
+- [x] CI: job `pacote` (wheel, venv limpo, `lampiao atualizar`) no Ubuntu e no Windows
+- [x] README reescrito como guia de uso
+- [ ] Prova de instalação limpa local
+- [ ] CI verde com o job `pacote`
 ## Fase 7 (opcional) — App de desktop
 ## Fase 8 (opcional) — Ponte com métodos de agente
 
@@ -55,3 +63,4 @@
 - 2026-12-10: Prova da Fase 4 no Agendador real: sem filtro, falhas de atualizadores de terceiros viram ruído, então o exemplo de config passa a recomendar `filtro`; texto do detalhe ("terminou com o código 0x1") e legenda local corrigidos. cron por SSH só testado com runner falso.
 - 2026-12-10: Fase 5 implementada (fonte `saldos`: registro manual e APIs Anthropic, OpenAI, OpenRouter e DeepSeek; previsão, ações e painel); 196 testes passando, ruff limpo. As APIs foram testadas só com respostas de exemplo da documentação, sem chamar os provedores de verdade; a Anthropic e a OpenAI informam gasto, não saldo.
 - 2026-12-10: Prova da Fase 5 de ponta a ponta com registro manual; corrigida a linha de conta com erro, que tinha uma célula a mais (teste agora compara células com colunas). APIs reais não verificadas: não há chaves nesta máquina.
+- 2026-12-10: Fase 6 implementada (`atualizar`, `agendar`, `ocultar`, pacote 0.1.0, job `pacote` na CI, guia de uso); testes e ruff limpos. Prova de instalação limpa e CI do job `pacote` ainda pendentes.

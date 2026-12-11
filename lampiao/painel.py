@@ -47,6 +47,9 @@ def _quando(iso):
 def _acoes(status, ids):
     acoes = status.get("acoes", [])
     h = [f'<section id="acoes" aria-labelledby="h-acoes"><h2 id="h-acoes">{t.SECAO_ACOES} ({len(acoes)})</h2>']
+    n = status.get("acoes_ocultas", 0)
+    if n:
+        h.append(f"<p>{t.ALERTAS_OCULTOS_UM if n == 1 else t.ALERTAS_OCULTOS_VARIOS.format(n=n)}</p>")
     if not acoes:
         h.append(f"<p>{t.VAZIO_ACOES}</p>")
     for g in sorted(ORDEM, key=ORDEM.get):
@@ -63,7 +66,8 @@ def _acoes(status, ids):
             )
             if a.get("projeto_id") in ids:
                 h.append(f'<p><a href="#projeto-{_e(slug(a["projeto_id"]))}">{t.VER_PROJETO}</a></p>')
-            h.append("</article>")
+            cmd = _e(t.CMD_OCULTAR.format(chave=a["chave"]))
+            h.append(f'<p class="mut">{t.PARA_OCULTAR} <code>{cmd}</code></p></article>')
     h.append("</section>")
     return "".join(h)
 
@@ -120,7 +124,7 @@ def _tabela(legenda, colunas, linhas):
 
 
 def _projetos(status):
-    ps = status.get("projetos", [])
+    ps = [p for p in status.get("projetos", []) if not p.get("oculto")]
     h = [f'<section id="projetos" aria-labelledby="h-projetos"><h2 id="h-projetos">{t.SECAO_PROJETOS} ({len(ps)})</h2>']
     if ps:
         h.append(_tabela(t.LEGENDA_PROJETOS, t.COLUNAS_PROJETOS, [_linha_projeto(p) for p in ps]))
@@ -238,6 +242,14 @@ def _saldos(status):
     return "".join(h) + "</section>"
 
 
+def _ocultos(status):
+    li = "".join(f"<li><code>{_e(i)}</code></li>" for i in status["ocultos"])
+    return (
+        f'<section id="ocultos" aria-labelledby="h-ocultos"><h2 id="h-ocultos">{t.SECAO_OCULTOS}</h2>'
+        f"<p>{t.OCULTOS_INTRO} <code>{_e(t.CMD_REEXIBIR)}</code></p><ul>{li}</ul></section>"
+    )
+
+
 def _fontes(status):
     li = []
     for n, v in status.get("fontes", {}).items():
@@ -249,7 +261,7 @@ def _fontes(status):
 
 
 def gerar(status):
-    ids = {p["id"] for p in status.get("projetos", [])}
+    ids = {p["id"] for p in status.get("projetos", []) if not p.get("oculto")}
     gerado = status.get("gerado_em", "")
     topo = (
         f'<p class="mut">Gerado em <time datetime="{_e(gerado)}">{_e(_data(gerado))}</time> · '
@@ -259,12 +271,15 @@ def gerar(status):
     rot = _rotinas(status) if tem_rotinas else ""
     tem_saldos = "saldos" in status
     sal = _saldos(status) if tem_saldos else ""
+    tem_ocultos = bool(status.get("ocultos"))
+    ocu = _ocultos(status) if tem_ocultos else ""
     secoes = (
         ("acoes", t.SECAO_ACOES),
         ("projetos", t.SECAO_PROJETOS),
         ("worktrees", t.SECAO_WORKTREES),
         *((("rotinas", t.SECAO_ROTINAS),) if tem_rotinas else ()),
         *((("saldos", t.SECAO_SALDOS),) if tem_saldos else ()),
+        *((("ocultos", t.SECAO_OCULTOS),) if tem_ocultos else ()),
         ("fontes", t.SECAO_FONTES),
     )
     nav = "".join(f'<li><a href="#{i}">{r}</a></li>' for i, r in secoes)
@@ -275,7 +290,7 @@ def gerar(status):
         f'<a class="pular" href="#conteudo">{t.PULAR}</a>'
         f"<header><h1>Lampião</h1>{topo}</header>"
         f'<nav aria-label="{t.NAV}"><ul>{nav}</ul></nav>'
-        f'<main id="conteudo">{_acoes(status, ids)}{_projetos(status)}{_worktrees(status)}{rot}{sal}'
+        f'<main id="conteudo">{_acoes(status, ids)}{_projetos(status)}{_worktrees(status)}{rot}{sal}{ocu}'
         f"{_fontes(status)}</main>"
         f'<footer><p>{t.RODAPE} <a href="https://github.com/estudio-max/lampiao">github.com/estudio-max/lampiao</a>'
         "</p></footer>"

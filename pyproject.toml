@@ -5,11 +5,28 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "lampiao"
 dynamic = ["version"]
+authors = [{ name = "estudio-max" }]
+keywords = ["painel", "agentes de ia", "projetos", "git", "worktrees", "saldos", "dashboard"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Natural Language :: Portuguese (Brazilian)",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
 description = "Painel local que mostra o que precisa de você nos seus projetos com agentes de IA."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/estudio-max/lampiao"
+Issues = "https://github.com/estudio-max/lampiao/issues"
 
 [project.scripts]
 lampiao = "lampiao.__main__:main"

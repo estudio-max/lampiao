@@ -1,30 +1,95 @@
 import argparse
 import json
+import os
+import re
 import sys
 from importlib import resources
 from pathlib import Path
 
-from lampiao import __version__, coleta, config, painel, sanear
+from lampiao import __version__, agendar, coleta, config, painel, sanear
 
 
-def _coletar(args):
+def _coletar_e_gravar(config_arg, saida):
+    """Coleta e grava o status. Devolve (código, status)."""
     try:
-        cfg = config.carregar(args.config)
+        cfg = config.carregar(config_arg)
     except config.ErroConfig as e:
         print(f"lampiao: {e}", file=sys.stderr)
-        return 2
+        return 2, None
     status = coleta.montar(cfg)
     try:
-        coleta.gravar(status, Path(args.saida))
+        coleta.gravar(status, Path(saida))
     except ValueError as e:
         print(f"lampiao: verificação de segredos falhou, nada foi gravado ({e})", file=sys.stderr)
-        return 3
+        return 3, None
     acoes = status["acoes"]
     criticas = sum(a["gravidade"] == "critica" for a in acoes)
     print(
         f"{len(status['projetos'])} projetos, {len(acoes)} ações ({criticas} críticas) "
-        f"em {status['duracao_s']} s -> {args.saida}"
+        f"em {status['duracao_s']} s -> {saida}"
     )
+    return 0, status
+
+
+def _coletar(args):
+    return _coletar_e_gravar(args.config, args.saida)[0]
+
+
+def _gerar_painel(status, saida):
+    try:
+        sanear.verificar_status(status)
+    except ValueError as e:
+        print(f"lampiao: verificação de segredos falhou, nada foi gravado ({e})", file=sys.stderr)
+        return 3
+    try:
+        html = painel.gerar(status)
+    except (KeyError, TypeError, AttributeError) as e:
+        print(f"lampiao: o status está incompleto ou malformado ({type(e).__name__}: {e})", file=sys.stderr)
+        return 4
+    painel.gravar(html, saida)
+    print(f"painel gerado -> {saida}")
+    return 0
+
+
+def _atualizar(args):
+    pasta = Path(args.pasta) if args.pasta else config.caminho(args.config).parent
+    rc, status = _coletar_e_gravar(args.config, pasta / "status.json")
+    if rc:
+        return rc
+    return _gerar_painel(status, pasta / "painel.html")
+
+
+def _agendar(args):
+    if not agendar.MIN <= args.minutos <= agendar.MAX:
+        print(f"lampiao: --minutos deve ser um inteiro entre {agendar.MIN} e {agendar.MAX}.", file=sys.stderr)
+        return 2
+    cfg = config.caminho(args.config)
+    pasta = Path(args.pasta) if args.pasta else cfg.parent
+    print(
+        agendar.texto(sys.platform, sys.executable, os.path.abspath(cfg), os.path.abspath(pasta), args.minutos),
+        end="",
+    )
+    return 0
+
+
+def _ocultar(args):
+    arq = config.caminho(args.config).parent / config.ARQ_OCULTOS
+    try:
+        if args.listar:
+            for i in config.ler_ocultos(arq):
+                print(i)
+            return 0
+        if not args.itens:
+            print("lampiao: informe ao menos um item (a chave de uma ação ou o id de um projeto).", file=sys.stderr)
+            return 2
+        if any(re.search(r"[\s#]", i) for i in args.itens):
+            print("lampiao: um item não pode ter espaços nem '#'.", file=sys.stderr)
+            return 2
+        config.alterar_ocultos(arq, args.itens, desfazer=args.desfazer)
+    except (config.ErroConfig, OSError) as e:
+        print(f"lampiao: {e}", file=sys.stderr)
+        return 2
+    print(f"{'removidos de' if args.desfazer else 'acrescentados a'} {arq}: {', '.join(args.itens)}")
     return 0
 
 
@@ -37,19 +102,7 @@ def _gerar(args):
     if not isinstance(status, dict) or status.get("versao") != 2:
         print("lampiao: o status não está no contrato v2 (versao deve ser 2)", file=sys.stderr)
         return 4
-    try:
-        sanear.verificar_status(status)
-    except ValueError as e:
-        print(f"lampiao: verificação de segredos falhou, nada foi gravado ({e})", file=sys.stderr)
-        return 3
-    try:
-        html = painel.gerar(status)
-    except (KeyError, TypeError, AttributeError) as e:
-        print(f"lampiao: o status está incompleto ou malformado ({type(e).__name__}: {e})", file=sys.stderr)
-        return 4
-    painel.gravar(html, args.saida)
-    print(f"painel gerado -> {args.saida}")
-    return 0
+    return _gerar_painel(status, args.saida)
 
 
 def _exemplo_config(_args):
@@ -75,6 +128,21 @@ def main(argv=None):
     g.add_argument("--status", default="status.json", help="status.json de entrada (padrão: status.json)")
     g.add_argument("--saida", default="painel.html", help="arquivo de saída (padrão: painel.html)")
     g.set_defaults(func=_gerar)
+    a = sub.add_parser("atualizar", help="coleta e gera o painel numa só chamada (é o que se agenda)")
+    a.add_argument("--config", help="caminho do config.toml")
+    a.add_argument("--pasta", help="pasta de saída de status.json e painel.html (padrão: a pasta do config.toml)")
+    a.set_defaults(func=_atualizar)
+    ag = sub.add_parser("agendar", help="imprime o comando para agendar o atualizar (não cria nada)")
+    ag.add_argument("--config", help="caminho do config.toml")
+    ag.add_argument("--pasta", help="pasta de saída (padrão: a pasta do config.toml)")
+    ag.add_argument("--minutos", type=int, default=60, help="intervalo em minutos, de 5 a 1440 (padrão: 60)")
+    ag.set_defaults(func=_agendar)
+    o = sub.add_parser("ocultar", help="oculta (ou volta a mostrar) ações e projetos, sem apagar nada")
+    o.add_argument("itens", nargs="*", help="chave de uma ação ou id de um projeto")
+    o.add_argument("--desfazer", action="store_true", help="volta a mostrar os itens")
+    o.add_argument("--listar", action="store_true", help="lista os itens ocultos")
+    o.add_argument("--config", help="caminho do config.toml")
+    o.set_defaults(func=_ocultar)
     e = sub.add_parser("exemplo-config", help="imprime um config.toml de exemplo comentado")
     e.set_defaults(func=_exemplo_config)
     args = p.parse_args(argv)

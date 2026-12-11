@@ -8,6 +8,7 @@ from pathlib import Path
 FONTES = ("projetos", "progresso", "worktrees", "rotinas", "saldos")
 PROVEDORES_SALDOS = ("anthropic", "openai", "openrouter", "deepseek")
 _NOME_VARIAVEL = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
+ARQ_OCULTOS = "ocultos.txt"
 PADROES = {
     "ignorar": ["node_modules", ".venv", "__pycache__"],
     "fontes": ["projetos", "progresso", "worktrees"],  # rotinas e saldos são opt-in
@@ -20,12 +21,58 @@ class ErroConfig(Exception):
     """Erro de configuração, com mensagem clara em português."""
 
 
-def _caminho(caminho):
-    if caminho is not None:
-        return Path(caminho).expanduser()
+def caminho(arquivo=None):
+    """Caminho do config.toml efetivamente usado: argumento, LAMPIAO_CONFIG ou o padrão do usuário."""
+    if arquivo is not None:
+        return Path(arquivo).expanduser()
     if os.environ.get("LAMPIAO_CONFIG"):
         return Path(os.environ["LAMPIAO_CONFIG"]).expanduser()
     return Path.home() / ".config" / "lampiao" / "config.toml"
+
+
+def _itens_ocultos(texto):
+    itens = []
+    for linha in texto.splitlines():
+        item = linha.split("#", 1)[0].strip()
+        if item:
+            itens.append(item)
+    return itens
+
+
+def ler_ocultos(arq):
+    """Itens de `ocultos.txt` (um por linha, `#` comenta), ordenados e sem repetição; arquivo ausente = vazio."""
+    try:
+        texto = Path(arq).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return []
+    except (OSError, UnicodeDecodeError) as e:
+        raise ErroConfig(f"Não consegui ler {arq}: {e}") from e
+    return sorted(set(_itens_ocultos(texto)))
+
+
+def alterar_ocultos(arq, itens, desfazer=False):
+    """Acrescenta (sem duplicar) ou remove itens, preservando comentários. Grava de forma atômica."""
+    arq = Path(arq)
+    try:
+        linhas = arq.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        linhas = []
+    if desfazer:
+        remover = set(itens)
+        linhas = [x for x in linhas if not (_itens_ocultos(x) and _itens_ocultos(x)[0] in remover)]
+    else:
+        existentes = set(_itens_ocultos("\n".join(linhas)))
+        for i in itens:
+            if i not in existentes:
+                existentes.add(i)
+                linhas.append(i)
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    tmp = arq.with_name(f"{arq.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text("".join(x + "\n" for x in linhas), encoding="utf-8")
+        os.replace(tmp, arq)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def _lista_de_texto(bruto, chave):
@@ -106,9 +153,9 @@ def _saldos(s, base):
     return {"alerta_dias": alerta, "registro": registro, "api": apis}
 
 
-def carregar(caminho=None):
+def carregar(arquivo=None):
     """Devolve o dicionário de configuração com os padrões aplicados."""
-    arq = _caminho(caminho)
+    arq = caminho(arquivo)
     if not arq.is_file():
         raise ErroConfig(f"Arquivo de configuração não encontrado: {arq}. Crie um com: lampiao exemplo-config > {arq}")
     try:
@@ -147,4 +194,5 @@ def carregar(caminho=None):
     cfg["projetos"] = projetos
     cfg["rotinas"] = _rotinas(bruto.get("rotinas", {}))
     cfg["saldos"] = _saldos(bruto.get("saldos", {}), arq.parent)
+    cfg["ocultos"] = ler_ocultos(arq.parent / ARQ_OCULTOS)
     return cfg

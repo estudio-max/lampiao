@@ -18,6 +18,20 @@ def seguro(fn, *args):
         return None, {"erro": sanear.sanear(f"{type(e).__name__}: {e}")[:200]}
 
 
+def ocultar(status, ocultos):
+    """Tira das ações as de itens ocultos (chave da ação ou id do projeto) e marca os projetos ocultos."""
+    if not ocultos:
+        return
+    itens = set(ocultos)
+    antes = len(status["acoes"])
+    status["acoes"] = [a for a in status["acoes"] if a["chave"] not in itens and a["projeto_id"] not in itens]
+    for p in status["projetos"]:
+        if p["id"] in itens:
+            p["oculto"] = True
+    status["ocultos"] = sorted(itens)
+    status["acoes_ocultas"] = antes - len(status["acoes"])
+
+
 def montar(cfg):
     t0 = time.monotonic()
     ligadas = cfg["fontes"]
@@ -54,6 +68,7 @@ def montar(cfg):
     if sal is not None:
         status["saldos"] = sal
     status["acoes"] = acoes.derivar(status, cfg)
+    ocultar(status, cfg.get("ocultos", []))
     status["duracao_s"] = round(time.monotonic() - t0, 2)
     return status
 

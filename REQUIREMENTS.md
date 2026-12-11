@@ -19,8 +19,8 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RF6 | Ler saldos/gasto de provedores por API ou registro manual, com consumo e previsão | Média | implementado (as APIs da Anthropic e da OpenAI dão o gasto dos últimos 30 dias, não o saldo; OpenRouter e DeepSeek dão o saldo; APIs testadas só com respostas de exemplo) |
 | RF7 | Derivar ações ("precisa de você") com gravidade e "o que fazer" | Alta | implementado |
 | RF8 | Gerar `status.json` (contrato v2, com schema) e `painel.html` estático | Alta | implementado |
-| RF9 | Ocultar projeto/alerta sem apagar (`lampiao ocultar <id>`) | Média | pendente |
-| RF10 | `lampiao agendar` imprime o comando para cron/launchd/Agendador, sem criar nada sozinho | Baixa | pendente |
+| RF9 | Ocultar projeto/alerta sem apagar (`lampiao ocultar <item>`; item = chave da ação ou id do projeto) | Média | implementado |
+| RF10 | `lampiao agendar` imprime o comando para cron/launchd/Agendador, sem criar nada sozinho | Baixa | implementado (`schtasks` no Windows, crontab nos demais, inclusive macOS) |
 | RF11 | `lampiao --version` | Alta | implementado |
 
 ### Requisitos não funcionais
@@ -32,7 +32,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RNF4 | Segredos só em variável de ambiente ou arquivo do usuário fora do repositório; filtro de saída provado por teste | implementado |
 | RNF5 | Painel acessível: conteúdo inteiro no HTML, legível sem JS e sem CSS, estado nunca só por cor, teclado | implementado (provado no navegador) |
 | RNF6 | Funciona em Linux, Windows e macOS (CI nos três) | implementado (CI verde nos três) |
-| RNF7 | Textos em português primeiro, reunidos num único módulo | parcial (textos do painel em `textos.py`; `acoes.py` e CLI ficam para depois) |
+| RNF7 | Textos em português primeiro, reunidos num único módulo | parcial (textos do painel em `textos.py`; textos de ações e CLI ainda no código; migrar só se houver tradução) |
 
 ## Fora de escopo
 - Executar, disparar ou orquestrar agentes.

@@ -50,7 +50,9 @@
       "type": "object",
       "additionalProperties": { "$ref": "#/$defs/conta_saldo" }
     },
-    "acoes": { "type": "array", "items": { "$ref": "#/$defs/acao" } }
+    "acoes": { "type": "array", "items": { "$ref": "#/$defs/acao" } },
+    "ocultos": { "type": "array", "items": { "type": "string" } },
+    "acoes_ocultas": { "type": "integer", "minimum": 0 }
   },
   "$defs": {
     "projeto": {
@@ -81,6 +83,7 @@
         "worktree_de": { "type": ["string", "null"] },
         "copia": { "type": "boolean" },
         "ci": { "type": "boolean" },
+        "oculto": { "type": "boolean" },
         "progresso": {
           "oneOf": [
             { "type": "null" },
