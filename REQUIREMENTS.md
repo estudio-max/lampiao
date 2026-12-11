@@ -31,7 +31,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RNF3 | Uma fonte com falha não derruba a coleta; vira erro visível daquela fonte | pendente |
 | RNF4 | Segredos só em variável de ambiente ou arquivo do usuário fora do repositório; filtro de saída provado por teste | pendente |
 | RNF5 | Painel acessível: conteúdo inteiro no HTML, legível sem JS e sem CSS, estado nunca só por cor, teclado | pendente |
-| RNF6 | Funciona em Linux, Windows e macOS (CI nos três) | parcial (CI montada) |
+| RNF6 | Funciona em Linux, Windows e macOS (CI nos três) | implementado (CI verde nos três) |
 | RNF7 | Textos em português primeiro, reunidos num único módulo | pendente |
 
 ## Fora de escopo
