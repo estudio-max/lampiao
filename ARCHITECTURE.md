@@ -1,12 +1,14 @@
 # ARCHITECTURE — Lampião
 
-## Estado atual (Fase 2)
+## Estado atual (Fase 3)
 - `lampiao/config.py`: lê o `config.toml` (`raizes`, `ignorar`, `fontes`, `progresso_ordem`, `sufixos_copia`, `[projetos.<id>]`) e levanta `ErroConfig` com mensagem em português. Exemplo comentado em `config.exemplo.toml`.
 - `lampiao/fontes/`: `projetos.py` (inventário, git, descrição, ids únicos), `progresso.py` (dicionário `LEITORES`: `openspec`, `STEPS.md`, `TODO.md`, `TASKS.md`; o leitor `openspec` devolve também `changes_ativas`, `changes_arquivadas` e `specs`), `worktrees.py` (auditoria A/B/C/D/P).
 - `lampiao/acoes.py`: `derivar(status, cfg)` pura; regras de worktrees, git sujo, passos bloqueados, change OpenSpec pronta para arquivar (só exibe o comando), fonte com erro e `[projetos.*]` inexistente.
 - `lampiao/sanear.py`: remove URLs, `token=`, prefixos de chave (`ghp_`, `github_pat_`, `sk-`, `xox[bp]-`, `AKIA`) e sequências longas; `verificar_status` barra o que sobrar.
 - `lampiao/coleta.py`: `montar(cfg)` roda cada fonte dentro de `seguro()` (falha vira `{"erro": ...}`); `gravar(status, saida)` verifica e grava de forma atômica.
-- CLI: `lampiao coletar [--config] [--saida]`, `lampiao exemplo-config`, `--version`.
+- `lampiao/painel.py`: `gerar(status)` pura devolve o HTML completo (tudo escapado, sem `<script>`, sem recursos externos, conteúdo inteiro legível sem JS e sem CSS); `gravar(html, saida)` grava de forma atômica.
+- `lampiao/textos.py`: textos visíveis do painel (gravidade, estados de worktree, títulos, rodapé).
+- CLI: `lampiao coletar [--config] [--saida]`, `lampiao gerar [--status] [--saida]` (códigos 3 e 4), `lampiao exemplo-config`, `--version`.
 - **Contrato v2** (`status.json`, schema em `lampiao/schema/status-v2.json`): `versao` (2), `gerado_em`, `lampiao`, `duracao_s`, `fontes` (`"ok"` ou `{"erro"}`), `projetos` (cada um com `progresso` ou `null`), `worktrees` (por repositório: `base`, `itens`, `erro`) e `acoes` (`gravidade`, `titulo`, `detalhe`, `projeto_id`, `origem`, `como_resolver`, `chave`). Sem hostname.
 - Testes em `tests/` (pytest; o teste do schema usa `jsonschema`, só de teste). Lint com ruff (configuração em `pyproject.toml`).
 - CI no GitHub Actions: Python 3.11 e 3.13 em Ubuntu, Windows e macOS.

@@ -1,9 +1,10 @@
 import argparse
+import json
 import sys
 from importlib import resources
 from pathlib import Path
 
-from lampiao import __version__, coleta, config
+from lampiao import __version__, coleta, config, painel, sanear
 
 
 def _coletar(args):
@@ -27,6 +28,25 @@ def _coletar(args):
     return 0
 
 
+def _gerar(args):
+    try:
+        status = json.loads(Path(args.status).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print(f"lampiao: não consegui ler o status ({args.status}): {e}", file=sys.stderr)
+        return 4
+    if not isinstance(status, dict) or status.get("versao") != 2:
+        print("lampiao: o status não está no contrato v2 (versao deve ser 2)", file=sys.stderr)
+        return 4
+    try:
+        sanear.verificar_status(status)
+    except ValueError as e:
+        print(f"lampiao: verificação de segredos falhou, nada foi gravado ({e})", file=sys.stderr)
+        return 3
+    painel.gravar(painel.gerar(status), args.saida)
+    print(f"painel gerado -> {args.saida}")
+    return 0
+
+
 def _exemplo_config(_args):
     texto = resources.files("lampiao").joinpath("config.exemplo.toml").read_text(encoding="utf-8")
     print(texto, end="")
@@ -46,6 +66,10 @@ def main(argv=None):
     c.add_argument("--config", help="caminho do config.toml")
     c.add_argument("--saida", default="status.json", help="arquivo de saída (padrão: status.json)")
     c.set_defaults(func=_coletar)
+    g = sub.add_parser("gerar", help="gera o painel HTML estático a partir do status.json")
+    g.add_argument("--status", default="status.json", help="status.json de entrada (padrão: status.json)")
+    g.add_argument("--saida", default="painel.html", help="arquivo de saída (padrão: painel.html)")
+    g.set_defaults(func=_gerar)
     e = sub.add_parser("exemplo-config", help="imprime um config.toml de exemplo comentado")
     e.set_defaults(func=_exemplo_config)
     args = p.parse_args(argv)

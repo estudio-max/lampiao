@@ -1,0 +1,32 @@
+"""Textos visíveis do painel (português), reunidos num só lugar."""
+
+GRAVIDADE = {"critica": "Crítico", "aviso": "Aviso", "info": "Informação"}
+ESTADO_WORKTREE = {
+    "P": "principal",
+    "A": "trabalho não salvo",
+    "B": "só existe nesta máquina",
+    "C": "mesclada e limpa",
+    "D": "enviada, ainda não mesclada",
+}
+
+TITULO_PAGINA = "Lampião — painel"
+PULAR = "Pular para o conteúdo"
+NAV = "Seções"
+SECAO_ACOES = "Precisa de você"
+SECAO_PROJETOS = "Projetos"
+SECAO_WORKTREES = "Worktrees"
+SECAO_FONTES = "Fontes"
+VAZIO_ACOES = "Nada precisa de você agora."
+COMO_RESOLVER = "Como resolver:"
+VER_PROJETO = "Ver projeto"
+VAZIO_PROJETOS = "Nenhum projeto encontrado. Confira as raízes no config.toml e rode a coleta de novo."
+VAZIO_WORKTREES = "Nenhum repositório com worktrees."
+COLUNAS_PROJETOS = ("Projeto", "Descrição", "Branch", "Alterações", "Progresso", "Última atividade")
+COLUNAS_WORKTREES = ("Pasta", "Branch", "Estado", "Orientação", "Comando")
+LEGENDA_PROJETOS = "Projetos e seu andamento"
+LEGENDA_WORKTREES = "Worktrees de {nome}"
+SEM_GIT = "sem git"
+LIMPO = "limpo"
+SEM_PROGRESSO = "sem arquivo de progresso"
+SEM_PASSOS = "nenhum passo"
+RODAPE = "O Lampião só lê e sugere comandos; nunca os executa."

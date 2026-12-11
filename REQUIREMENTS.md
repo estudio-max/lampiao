@@ -18,7 +18,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RF5 | Ler rotinas: cron local, Agendador do Windows, cron remoto por SSH (um comando por coleta) | Média | pendente |
 | RF6 | Ler saldos/gasto de provedores por API ou registro manual, com consumo e previsão | Média | pendente |
 | RF7 | Derivar ações ("precisa de você") com gravidade e "o que fazer" | Alta | implementado |
-| RF8 | Gerar `status.json` (contrato v2, com schema) e `painel.html` estático | Alta | parcial (`status.json` pronto; HTML na Fase 3) |
+| RF8 | Gerar `status.json` (contrato v2, com schema) e `painel.html` estático | Alta | implementado |
 | RF9 | Ocultar projeto/alerta sem apagar (`lampiao ocultar <id>`) | Média | pendente |
 | RF10 | `lampiao agendar` imprime o comando para cron/launchd/Agendador, sem criar nada sozinho | Baixa | pendente |
 | RF11 | `lampiao --version` | Alta | implementado |
@@ -32,7 +32,7 @@ Status: **implementado**, **parcial**, **pendente**, **fora de escopo**.
 | RNF4 | Segredos só em variável de ambiente ou arquivo do usuário fora do repositório; filtro de saída provado por teste | implementado |
 | RNF5 | Painel acessível: conteúdo inteiro no HTML, legível sem JS e sem CSS, estado nunca só por cor, teclado | pendente |
 | RNF6 | Funciona em Linux, Windows e macOS (CI nos três) | implementado (CI verde nos três) |
-| RNF7 | Textos em português primeiro, reunidos num único módulo | pendente |
+| RNF7 | Textos em português primeiro, reunidos num único módulo | parcial (textos do painel em `textos.py`; `acoes.py` e CLI ficam para depois) |
 
 ## Fora de escopo
 - Executar, disparar ou orquestrar agentes.

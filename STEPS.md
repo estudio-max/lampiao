@@ -21,6 +21,11 @@
 - [x] Testes com projeto fictício e documentação
 
 ## Fase 3 — Painel HTML estático (prova sem JS e sem CSS)
+- [x] `textos.py` com os textos visíveis do painel
+- [x] `painel.gerar` (função pura, tudo escapado, sem `<script>`, sem recursos externos) e `painel.gravar` (atômico)
+- [x] Comando `lampiao gerar [--status] [--saida]` (verifica segredos; códigos 3 e 4)
+- [x] Testes: estrutura, hierarquia de títulos, leitura sem CSS, escape, status vazio, sem recursos externos, CLI
+- [ ] Prova manual sem JS e sem CSS no navegador
 ## Fase 4 — Rotinas (cron, Agendador do Windows, SSH)
 ## Fase 5 — Saldos
 ## Fase 6 — Empacotamento e documentação
@@ -31,3 +36,4 @@
 - 2026-12-10: Fase 0 criada e publicada em github.com/estudio-max/lampiao (público); primeira CI verde.
 - 2026-12-10: Fase 1 implementada (config, fontes projetos/progresso/worktrees, ações, sanear, contrato v2 com schema, CLI `coletar`); 82 testes passando, ruff limpo.
 - 2026-12-10: Fase 2 implementada (leitor OpenSpec, ação de arquivar, schema); 84 testes passando, ruff limpo.
+- 2026-12-10: Fase 3 implementada (`painel.py`, `textos.py`, `lampiao gerar`); 92 testes passando, ruff limpo; falta a prova manual sem JS e sem CSS.
