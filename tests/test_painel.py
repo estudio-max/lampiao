@@ -19,8 +19,16 @@ class Titulos(HTMLParser):
 
 
 def _vazio():
-    return {"versao": 2, "gerado_em": "2026-12-10T10:00:00-03:00", "lampiao": "0", "duracao_s": 0.1,
-            "fontes": {}, "projetos": [], "worktrees": {}, "acoes": []}
+    return {
+        "versao": 2,
+        "gerado_em": "2026-12-10T10:00:00-03:00",
+        "lampiao": "0",
+        "duracao_s": 0.1,
+        "fontes": {},
+        "projetos": [],
+        "worktrees": {},
+        "acoes": [],
+    }
 
 
 def _status_raiz(raiz):
@@ -63,16 +71,37 @@ def test_sem_css(raiz):
     for a in st["acoes"]:
         assert escape(a["titulo"]) in txt
         # selo separado do título mesmo sem CSS (o navegador junta elementos inline sem espaço)
-        assert f'{painel.t.GRAVIDADE[a["gravidade"]]} {escape(a["titulo"])}' in re.sub(r"<[^>]+>", "", painel.gerar(st))
+        assert f"{painel.t.GRAVIDADE[a['gravidade']]} {escape(a['titulo'])}" in re.sub(r"<[^>]+>", "", painel.gerar(st))
 
 
 def test_escape():
     st = _vazio()
-    st["projetos"] = [{"id": "x", "nome": "x", "pasta": "/x", "git": None, "tipo": "docs",
-                       "descricao": "<script>alert(1)</script>", "atividade": None, "worktree_de": None,
-                       "copia": False, "ci": False, "progresso": None}]
-    st["acoes"] = [{"gravidade": "aviso", "titulo": "t <b>x</b>", "detalhe": "d", "projeto_id": "x",
-                    "origem": "projetos", "como_resolver": "c", "chave": "k"}]
+    st["projetos"] = [
+        {
+            "id": "x",
+            "nome": "x",
+            "pasta": "/x",
+            "git": None,
+            "tipo": "docs",
+            "descricao": "<script>alert(1)</script>",
+            "atividade": None,
+            "worktree_de": None,
+            "copia": False,
+            "ci": False,
+            "progresso": None,
+        }
+    ]
+    st["acoes"] = [
+        {
+            "gravidade": "aviso",
+            "titulo": "t <b>x</b>",
+            "detalhe": "d",
+            "projeto_id": "x",
+            "origem": "projetos",
+            "como_resolver": "c",
+            "chave": "k",
+        }
+    ]
     h = painel.gerar(st)
     assert "<script" not in h and "<b>" not in h
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in h and "t &lt;b&gt;x&lt;/b&gt;" in h

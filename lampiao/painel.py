@@ -58,8 +58,8 @@ def _acoes(status, ids):
         for a in grupo:
             h.append(
                 f'<article><h4><span class="selo selo-{g}">{rot}</span> {_e(a["titulo"])}</h4>'
-                f'<p>{_e(a["detalhe"])}</p>'
-                f'<p><strong>{t.COMO_RESOLVER}</strong> {_e(a["como_resolver"])}</p>'
+                f"<p>{_e(a['detalhe'])}</p>"
+                f"<p><strong>{t.COMO_RESOLVER}</strong> {_e(a['como_resolver'])}</p>"
             )
             if a.get("projeto_id") in ids:
                 h.append(f'<p><a href="#projeto-{_e(slug(a["projeto_id"]))}">{t.VER_PROJETO}</a></p>')
