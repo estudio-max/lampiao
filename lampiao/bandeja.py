@@ -134,8 +134,8 @@ def rodar(cfg_arquivo, pasta, minutos):
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(textos.BANDEJA_SAIR, sair),
     )
-    r = resumo(None, "atualizando")
-    icon = pystray.Icon("lampiao", desenhar("erro", 0), r["titulo"], menu)
+    # até a primeira coleta terminar: cinza e "atualizando…" (não é erro)
+    icon = pystray.Icon("lampiao", desenhar("erro", 0), textos.BANDEJA_PREFIXO + textos.BANDEJA_ATUALIZANDO, menu)
 
     def iniciar(icon):
         icon.visible = True
