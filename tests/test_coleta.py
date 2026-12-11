@@ -186,3 +186,55 @@ def test_cli_exemplo_config_via_processo(tmp_path):
     )
     texto = r.stdout.decode("utf-8")
     assert "raizes" in texto and "Configuração" in texto
+
+
+# ---------- OpenSpec ----------
+def _projeto_openspec(raiz):
+    d = raiz / "spec-d"
+    escrever(d / "STEPS.md", "- [x] a\n- [ ] b\n")
+    ch = d / "openspec" / "changes"
+    escrever(ch / "add-login" / "tasks.md", "- [x] 1.1 a\n- [x] 1.2 b\n- [ ] 1.3 c\n")
+    escrever(ch / "fix-bug" / "tasks.md", "- [x] 1.1 a\n- [x] 1.2 b\n")
+    (ch / "sem-tarefas").mkdir(parents=True)
+    (ch / "archive" / "2026-01-01-antiga").mkdir(parents=True)
+    escrever(d / "openspec" / "specs" / "auth" / "spec.md", "# auth\n")
+    escrever(d / "openspec" / "specs" / "billing" / "spec.md", "# billing\n")
+    (d / "openspec" / "specs" / "vazia").mkdir(parents=True)
+
+
+def test_openspec_precedencia_contagens_e_acao(tmp_path):
+    _projeto_openspec(tmp_path)
+    st = coleta.montar(cfg_para(tmp_path))
+    prog = st["projetos"][0]["progresso"]
+    assert prog == {
+        "concluido": 4,
+        "pendente": 1,
+        "bloqueado": 0,
+        "fonte": "openspec",
+        "changes_ativas": [
+            {"nome": "add-login", "concluido": 2, "pendente": 1},
+            {"nome": "fix-bug", "concluido": 2, "pendente": 0},
+            {"nome": "sem-tarefas", "concluido": 0, "pendente": 0},
+        ],
+        "changes_arquivadas": 1,
+        "specs": 2,
+    }
+    arq = [a for a in st["acoes"] if a["chave"].startswith("openspec-arquivar")]
+    assert [a["chave"] for a in arq] == ["openspec-arquivar:spec-d:fix-bug"]
+    assert arq[0]["titulo"] == "Change pronta para arquivar: spec-d/fix-bug" and arq[0]["gravidade"] == "info"
+    assert arq[0]["detalhe"] == "2 tarefas concluídas em openspec/changes/fix-bug/tasks.md."
+    assert arq[0]["como_resolver"] == "Revise e arquive com: openspec archive fix-bug (na pasta do projeto)."
+
+
+def test_openspec_ordem_do_config_e_schema(tmp_path):
+    _projeto_openspec(tmp_path)
+    st = coleta.montar(cfg_para(tmp_path, progresso_ordem=["STEPS.md", "openspec"]))
+    assert st["projetos"][0]["progresso"]["fonte"] == "STEPS.md"
+    projs = [{"pasta": str(tmp_path / "spec-d")}]
+    with pytest.raises(progresso.ErroConfig):
+        progresso.coletar(cfg_para(tmp_path, progresso_ordem=["openspecc"]), projs)
+    jsonschema = pytest.importorskip("jsonschema")
+    from importlib import resources
+
+    schema = json.loads(resources.files("lampiao").joinpath("schema/status-v2.json").read_text(encoding="utf-8"))
+    jsonschema.validate(coleta.montar(cfg_para(tmp_path)), schema, cls=jsonschema.Draft202012Validator)

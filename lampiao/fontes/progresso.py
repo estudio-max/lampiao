@@ -47,7 +47,27 @@ def ler_checkboxes(arq):
     return r
 
 
-LEITORES = {"STEPS.md": ler_steps, "TODO.md": ler_checkboxes, "TASKS.md": ler_checkboxes}
+def ler_openspec(pasta_openspec):
+    """Changes ativas (changes/*/tasks.md), arquivadas (changes/archive/*) e specs vigentes (specs/*/spec.md)."""
+    base = Path(pasta_openspec)
+    ativas = []
+    for d in sorted((base / "changes").glob("*")):
+        if d.is_dir() and d.name != "archive" and not d.name.startswith("."):
+            tasks = d / "tasks.md"
+            c = ler_checkboxes(tasks) if tasks.is_file() else {"concluido": 0, "pendente": 0}
+            ativas.append({"nome": d.name, "concluido": c["concluido"], "pendente": c["pendente"]})
+    arquivo = base / "changes" / "archive"
+    return {
+        "concluido": sum(a["concluido"] for a in ativas),
+        "pendente": sum(a["pendente"] for a in ativas),
+        "bloqueado": 0,
+        "changes_ativas": ativas,
+        "changes_arquivadas": sum(d.is_dir() for d in arquivo.glob("*")),
+        "specs": sum((d / "spec.md").is_file() for d in (base / "specs").glob("*")),
+    }
+
+
+LEITORES = {"openspec": ler_openspec, "STEPS.md": ler_steps, "TODO.md": ler_checkboxes, "TASKS.md": ler_checkboxes}
 
 
 def coletar(cfg, projetos):
@@ -59,6 +79,10 @@ def coletar(cfg, projetos):
         p["progresso"] = None
         for nome in cfg["progresso_ordem"]:
             arq = Path(p["pasta"]) / nome
-            if arq.is_file():
+            if nome == "openspec":
+                achou = arq.is_dir() and ((arq / "changes").is_dir() or (arq / "specs").is_dir())
+            else:
+                achou = arq.is_file()
+            if achou:
                 p["progresso"] = {**LEITORES[nome](arq), "fonte": nome}
                 break

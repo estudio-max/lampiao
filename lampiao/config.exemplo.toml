@@ -11,8 +11,10 @@ ignorar = ["node_modules", ".venv", "__pycache__"]
 # "progresso" e "worktrees" precisam de "projetos".
 fontes = ["projetos", "progresso", "worktrees"]
 
-# Arquivos de progresso, do mais importante ao menos: vale o primeiro que existir na pasta do projeto.
-progresso_ordem = ["STEPS.md", "TODO.md", "TASKS.md"]
+# Fontes de progresso, da mais importante à menos: vale a primeira que existir na pasta do projeto.
+# "openspec" lê a pasta openspec/ (changes/*/tasks.md ativas, changes/archive e specs/*/spec.md);
+# os demais são arquivos de tarefas com caixas "- [ ]" e "- [x]".
+progresso_ordem = ["openspec", "STEPS.md", "TODO.md", "TASKS.md"]
 
 # Pastas cujo nome termina com um destes sufixos são marcadas como cópia (copia = true).
 sufixos_copia = []

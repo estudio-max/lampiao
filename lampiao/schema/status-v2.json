@@ -76,7 +76,21 @@
                 "concluido": { "type": "integer", "minimum": 0 },
                 "pendente": { "type": "integer", "minimum": 0 },
                 "bloqueado": { "type": "integer", "minimum": 0 },
-                "fonte": { "type": "string" }
+                "fonte": { "type": "string" },
+                "changes_ativas": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["nome", "concluido", "pendente"],
+                    "properties": {
+                      "nome": { "type": "string" },
+                      "concluido": { "type": "integer", "minimum": 0 },
+                      "pendente": { "type": "integer", "minimum": 0 }
+                    }
+                  }
+                },
+                "changes_arquivadas": { "type": "integer", "minimum": 0 },
+                "specs": { "type": "integer", "minimum": 0 }
               }
             }
           ]

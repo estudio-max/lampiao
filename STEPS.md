@@ -14,7 +14,12 @@
 - [x] Projetos de exemplo gerados pelos testes
 - [x] Teste de segredos
 
-## Fase 2 — Leitor OpenSpec
+## Fase 2 — Leitor OpenSpec (concluída)
+- [x] Leitor `openspec` (changes ativas, arquivadas, specs) em `progresso_ordem`, com precedência padrão
+- [x] Ação "Change pronta para arquivar" (só exibe `openspec archive`)
+- [x] Schema com `changes_ativas`, `changes_arquivadas` e `specs`
+- [x] Testes com projeto fictício e documentação
+
 ## Fase 3 — Painel HTML estático (prova sem JS e sem CSS)
 ## Fase 4 — Rotinas (cron, Agendador do Windows, SSH)
 ## Fase 5 — Saldos
@@ -25,3 +30,4 @@
 ## Registro
 - 2026-12-10: Fase 0 criada e publicada em github.com/estudio-max/lampiao (público); primeira CI verde.
 - 2026-12-10: Fase 1 implementada (config, fontes projetos/progresso/worktrees, ações, sanear, contrato v2 com schema, CLI `coletar`); 82 testes passando, ruff limpo.
+- 2026-12-10: Fase 2 implementada (leitor OpenSpec, ação de arquivar, schema); 84 testes passando, ruff limpo.

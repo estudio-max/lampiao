@@ -139,6 +139,18 @@ def derivar(status, cfg=None):
                 chave("passos-bloqueados", p["id"]),
             )
 
+        for c in prog.get("changes_ativas", []):
+            if c["concluido"] > 0 and c["pendente"] == 0:
+                add(
+                    "info",
+                    f"Change pronta para arquivar: {p['id']}/{c['nome']}",
+                    f"{c['concluido']} tarefas concluídas em openspec/changes/{c['nome']}/tasks.md.",
+                    p["id"],
+                    "progresso",
+                    f"Revise e arquive com: openspec archive {c['nome']} (na pasta do projeto).",
+                    chave("openspec-arquivar", p["id"], c["nome"]),
+                )
+
     vistas = {}
     for a in acoes:  # colisão de slug (nomes que só diferem em maiúsculas/acentos): sufixo -2, -3...
         n = vistas.get(a["chave"], 0) + 1

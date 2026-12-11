@@ -8,7 +8,7 @@ FONTES = ("projetos", "progresso", "worktrees")
 PADROES = {
     "ignorar": ["node_modules", ".venv", "__pycache__"],
     "fontes": list(FONTES),
-    "progresso_ordem": ["STEPS.md", "TODO.md", "TASKS.md"],
+    "progresso_ordem": ["openspec", "STEPS.md", "TODO.md", "TASKS.md"],
     "sufixos_copia": [],
 }
 

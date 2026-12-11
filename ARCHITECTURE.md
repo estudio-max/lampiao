@@ -1,9 +1,9 @@
 # ARCHITECTURE — Lampião
 
-## Estado atual (Fase 1)
+## Estado atual (Fase 2)
 - `lampiao/config.py`: lê o `config.toml` (`raizes`, `ignorar`, `fontes`, `progresso_ordem`, `sufixos_copia`, `[projetos.<id>]`) e levanta `ErroConfig` com mensagem em português. Exemplo comentado em `config.exemplo.toml`.
-- `lampiao/fontes/`: `projetos.py` (inventário, git, descrição, ids únicos), `progresso.py` (dicionário `LEITORES`: `STEPS.md`, `TODO.md`, `TASKS.md`), `worktrees.py` (auditoria A/B/C/D/P).
-- `lampiao/acoes.py`: `derivar(status, cfg)` pura; regras de worktrees, git sujo, passos bloqueados, fonte com erro e `[projetos.*]` inexistente.
+- `lampiao/fontes/`: `projetos.py` (inventário, git, descrição, ids únicos), `progresso.py` (dicionário `LEITORES`: `openspec`, `STEPS.md`, `TODO.md`, `TASKS.md`; o leitor `openspec` devolve também `changes_ativas`, `changes_arquivadas` e `specs`), `worktrees.py` (auditoria A/B/C/D/P).
+- `lampiao/acoes.py`: `derivar(status, cfg)` pura; regras de worktrees, git sujo, passos bloqueados, change OpenSpec pronta para arquivar (só exibe o comando), fonte com erro e `[projetos.*]` inexistente.
 - `lampiao/sanear.py`: remove URLs, `token=`, prefixos de chave (`ghp_`, `github_pat_`, `sk-`, `xox[bp]-`, `AKIA`) e sequências longas; `verificar_status` barra o que sobrar.
 - `lampiao/coleta.py`: `montar(cfg)` roda cada fonte dentro de `seguro()` (falha vira `{"erro": ...}`); `gravar(status, saida)` verifica e grava de forma atômica.
 - CLI: `lampiao coletar [--config] [--saida]`, `lampiao exemplo-config`, `--version`.
