@@ -2,6 +2,25 @@
 
 Painel local que mostra **o que precisa de você** nos seus projetos trabalhados com agentes de IA: trabalho não salvo, progresso, rotinas que falharam e consumo de créditos. Funciona com qualquer método (`STEPS.md`, OpenSpec, Spec Kit, Taskmaster, lista de tarefas). Gera um arquivo HTML único e **nunca executa nada**: só lê e sugere.
 
+## Como fica
+
+Painel gerado a partir de projetos fictícios (`python docs/demo/gerar_demo.py --fotos` refaz as imagens):
+
+![Painel do Lampião: a seção "Precisa de você" com um alerta crítico de saldo esgotado e avisos de rotina que falhou e saldo acabando](docs/img/acoes-claro.png)
+
+<details>
+<summary>Mais imagens: tema escuro, projetos, rotinas e saldos, sem CSS</summary>
+
+![O mesmo painel no tema escuro do sistema](docs/img/acoes-escuro.png)
+
+![Tabela de projetos com branch, alterações não commitadas, barra de progresso e última atividade](docs/img/projetos-claro.png)
+
+![Tabelas de rotinas desta máquina e de saldos por conta, com a previsão de quando cada saldo acaba](docs/img/saldos-claro.png)
+
+![O painel com o CSS desligado: todo o conteúdo continua legível e na ordem certa](docs/img/sem-css.png)
+
+</details>
+
 ## Instalação
 
 Requer Python 3.11 ou mais recente.
@@ -64,6 +83,8 @@ lampiao-bandeja [--config config.toml] [--pasta pasta] [--minutos 60]     # o me
 ```
 
 O ícone é um círculo na cor da maior gravidade (vermelho, amarelo, azul, verde se nada precisa de você, cinza se a atualização falhou) com o número de ações; a dica mostra o resumo e a hora. Clique duplo (ou "Abrir painel") abre o `painel.html`; "Atualizar agora" roda a atualização na hora; "Sair" fecha. Ele atualiza ao abrir e a cada `--minutos` (5 a 1440, padrão 60), faz o mesmo que `lampiao atualizar` e avisa com uma notificação quando surge uma ação crítica nova (não avisa tudo ao abrir). Nunca executa os comandos sugeridos.
+
+![Ícones da bandeja em cada situação (crítico, aviso, informação, nada pendente, erro) com a dica de cada um, e o menu com Abrir painel, Atualizar agora e Sair](docs/img/bandeja.png)
 
 O ícone **substitui o agendamento**: use um ou outro, não os dois.
 
