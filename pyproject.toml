@@ -24,12 +24,18 @@ license = "MIT"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+desktop = ["pystray>=0.19", "Pillow>=10"]
+
 [project.urls]
 Homepage = "https://github.com/estudio-max/lampiao"
 Issues = "https://github.com/estudio-max/lampiao/issues"
 
 [project.scripts]
 lampiao = "lampiao.__main__:main"
+
+[project.gui-scripts]
+lampiao-bandeja = "lampiao.bandeja:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "lampiao.__version__" }

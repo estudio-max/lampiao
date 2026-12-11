@@ -53,6 +53,22 @@ lampiao ocultar --desfazer meu-projeto
 
 Os itens ficam em `ocultos.txt`, na pasta do `config.toml` (um por linha; `#` comenta). O painel avisa quantos alertas estão ocultos e lista os itens na seção "Ocultos", com o comando para reexibir.
 
+## Ícone na bandeja (opcional)
+
+Para ter o Lampião sempre à vista, instale o extra `desktop` (traz `pystray` e `Pillow`; o núcleo continua sem dependências):
+
+```
+pipx install "lampiao[desktop] @ git+https://github.com/estudio-max/lampiao"
+# ou, a partir do repositório:  python -m pip install "lampiao[desktop]"
+lampiao-bandeja [--config config.toml] [--pasta pasta] [--minutos 60]     # o mesmo que: lampiao bandeja
+```
+
+O ícone é um círculo na cor da maior gravidade (vermelho, amarelo, azul, verde se nada precisa de você, cinza se a atualização falhou) com o número de ações; a dica mostra o resumo e a hora. Clique duplo (ou "Abrir painel") abre o `painel.html`; "Atualizar agora" roda a atualização na hora; "Sair" fecha. Ele atualiza ao abrir e a cada `--minutos` (5 a 1440, padrão 60), faz o mesmo que `lampiao atualizar` e avisa com uma notificação quando surge uma ação crítica nova (não avisa tudo ao abrir). Nunca executa os comandos sugeridos.
+
+O ícone **substitui o agendamento**: use um ou outro, não os dois.
+
+Para iniciar com o Windows, crie um atalho para `lampiao-bandeja.exe` (sem console) em `shell:startup`. Nos demais sistemas, use o autostart da área de trabalho. No Linux, o ícone depende do suporte do ambiente gráfico (AppIndicator ou XEmbed). Sem o extra instalado, o comando sai com código 5 e mostra como instalar.
+
 ## Fontes opcionais
 
 ### Rotinas

@@ -6,57 +6,74 @@ import sys
 from importlib import resources
 from pathlib import Path
 
-from lampiao import __version__, agendar, coleta, config, painel, sanear
+from lampiao import __version__, agendar, bandeja, coleta, config, painel, sanear
 
 
-def _coletar_e_gravar(config_arg, saida):
-    """Coleta e grava o status. Devolve (código, status)."""
+def _coletar_e_gravar(config_arg, saida, imprimir=True):
+    """Coleta e grava o status. Devolve (código, status, mensagem de erro); só imprime se `imprimir`."""
+
+    def falha(rc, msg):
+        if imprimir:
+            print(f"lampiao: {msg}", file=sys.stderr)
+        return rc, None, msg
+
     try:
         cfg = config.carregar(config_arg)
     except config.ErroConfig as e:
-        print(f"lampiao: {e}", file=sys.stderr)
-        return 2, None
+        return falha(2, str(e))
     status = coleta.montar(cfg)
     try:
         coleta.gravar(status, Path(saida))
     except ValueError as e:
-        print(f"lampiao: verificação de segredos falhou, nada foi gravado ({e})", file=sys.stderr)
-        return 3, None
-    acoes = status["acoes"]
-    criticas = sum(a["gravidade"] == "critica" for a in acoes)
-    print(
-        f"{len(status['projetos'])} projetos, {len(acoes)} ações ({criticas} críticas) "
-        f"em {status['duracao_s']} s -> {saida}"
-    )
-    return 0, status
+        return falha(3, f"verificação de segredos falhou, nada foi gravado ({e})")
+    if imprimir:
+        acoes = status["acoes"]
+        criticas = sum(a["gravidade"] == "critica" for a in acoes)
+        print(
+            f"{len(status['projetos'])} projetos, {len(acoes)} ações ({criticas} críticas) "
+            f"em {status['duracao_s']} s -> {saida}"
+        )
+    return 0, status, None
 
 
 def _coletar(args):
     return _coletar_e_gravar(args.config, args.saida)[0]
 
 
-def _gerar_painel(status, saida):
+def _gerar_painel(status, saida, imprimir=True):
+    """Gera e grava o painel. Devolve (código, mensagem de erro)."""
+
+    def falha(rc, msg):
+        if imprimir:
+            print(f"lampiao: {msg}", file=sys.stderr)
+        return rc, msg
+
     try:
         sanear.verificar_status(status)
     except ValueError as e:
-        print(f"lampiao: verificação de segredos falhou, nada foi gravado ({e})", file=sys.stderr)
-        return 3
+        return falha(3, f"verificação de segredos falhou, nada foi gravado ({e})")
     try:
         html = painel.gerar(status)
     except (KeyError, TypeError, AttributeError) as e:
-        print(f"lampiao: o status está incompleto ou malformado ({type(e).__name__}: {e})", file=sys.stderr)
-        return 4
+        return falha(4, f"o status está incompleto ou malformado ({type(e).__name__}: {e})")
     painel.gravar(html, saida)
-    print(f"painel gerado -> {saida}")
-    return 0
+    if imprimir:
+        print(f"painel gerado -> {saida}")
+    return 0, None
+
+
+def atualizar(config_arg, pasta_arg=None, imprimir=True):
+    """Coleta e gera o painel (o que `lampiao atualizar` faz). Devolve (código, status ou None, mensagem de erro)."""
+    pasta = Path(pasta_arg) if pasta_arg else config.caminho(config_arg).parent
+    rc, status, erro = _coletar_e_gravar(config_arg, pasta / "status.json", imprimir)
+    if rc:
+        return rc, None, erro
+    rc, erro = _gerar_painel(status, pasta / "painel.html", imprimir)
+    return rc, (status if rc == 0 else None), erro
 
 
 def _atualizar(args):
-    pasta = Path(args.pasta) if args.pasta else config.caminho(args.config).parent
-    rc, status = _coletar_e_gravar(args.config, pasta / "status.json")
-    if rc:
-        return rc
-    return _gerar_painel(status, pasta / "painel.html")
+    return atualizar(args.config, args.pasta)[0]
 
 
 def _agendar(args):
@@ -102,7 +119,11 @@ def _gerar(args):
     if not isinstance(status, dict) or status.get("versao") != 2:
         print("lampiao: o status não está no contrato v2 (versao deve ser 2)", file=sys.stderr)
         return 4
-    return _gerar_painel(status, args.saida)
+    return _gerar_painel(status, args.saida)[0]
+
+
+def _bandeja(args):
+    return bandeja.executar(args)
 
 
 def _exemplo_config(_args):
@@ -143,6 +164,9 @@ def main(argv=None):
     o.add_argument("--listar", action="store_true", help="lista os itens ocultos")
     o.add_argument("--config", help="caminho do config.toml")
     o.set_defaults(func=_ocultar)
+    ba = sub.add_parser("bandeja", help="ícone na bandeja do sistema que atualiza e avisa (extra desktop)")
+    bandeja.argumentos(ba)
+    ba.set_defaults(func=_bandeja)
     e = sub.add_parser("exemplo-config", help="imprime um config.toml de exemplo comentado")
     e.set_defaults(func=_exemplo_config)
     args = p.parse_args(argv)

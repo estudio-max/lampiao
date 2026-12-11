@@ -55,3 +55,22 @@ LIMPO = "limpo"
 SEM_PROGRESSO = "sem arquivo de progresso"
 SEM_PASSOS = "nenhum passo"
 RODAPE = "O Lampião só lê e sugere comandos; nunca os executa."
+
+# Ícone na bandeja (extra desktop)
+BANDEJA_PREFIXO = "Lampião: "
+BANDEJA_OK = "nada precisa de você"
+BANDEJA_ALERTA_UM = "1 alerta"
+BANDEJA_ALERTA_VARIOS = "{n} alertas"
+BANDEJA_CRITICO_UM = "1 crítico"
+BANDEJA_CRITICO_VARIOS = "{n} críticos"
+BANDEJA_ERRO = "erro — {msg}"
+BANDEJA_ERRO_GENERICO = "sem status"
+BANDEJA_ABRIR = "Abrir painel"
+BANDEJA_ATUALIZAR = "Atualizar agora"
+BANDEJA_SAIR = "Sair"
+BANDEJA_FALTA_DESKTOP = (
+    "lampiao: o ícone na bandeja precisa do extra desktop (pystray e Pillow). Instale com:\n"
+    '  pipx install "lampiao[desktop] @ git+https://github.com/estudio-max/lampiao"\n'
+    "ou, a partir do repositório:\n"
+    '  python -m pip install "lampiao[desktop]"\n'
+)

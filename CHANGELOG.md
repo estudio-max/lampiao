@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **Fase 7, bandeja:** `lampiao bandeja` (ou `lampiao-bandeja`) mostra na bandeja do sistema um ícone com a maior gravidade e o número de ações, atualiza sozinho, abre o painel e avisa quando surge uma ação crítica nova. Exige o extra opcional `lampiao[desktop]` (`pystray` e `Pillow`); o núcleo continua sem dependências.
+
 ## 0.1.0 — 2026-12-10
 
 Primeira versão.

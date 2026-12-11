@@ -49,7 +49,13 @@
 - [x] README reescrito como guia de uso
 - [x] Prova de instalação limpa local (wheel em venv novo: `--version`, `exemplo-config`, `atualizar`, `ocultar`; `atualizar` via `pythonw` sem console em 44 s)
 - [x] CI verde com o job `pacote` (Ubuntu e Windows: wheel instalado em venv limpo, versão 0.1.0 e painel gerado)
-## Fase 7 (opcional) — App de desktop
+## Fase 7 — App de desktop: ícone na bandeja (implementada)
+- [x] Extra `desktop` (`pystray`, `Pillow`) e `lampiao-bandeja` (gui-script); núcleo segue sem dependências
+- [x] `lampiao/bandeja.py`: `resumo`, `novas_criticas`, `desenhar` (puras) e `rodar` (menu, thread de atualização, notificação de crítica nova)
+- [x] `lampiao bandeja` e `atualizar()` reutilizável sem imprimir (o CLI `atualizar` não mudou)
+- [x] Testes sem `pystray` (nunca importado); CI instala `Pillow` só para o desenho
+- [x] README, ARCHITECTURE e CHANGELOG
+- [ ] Prova no Windows com o ícone real
 ## Fase 8 (opcional) — Ponte com métodos de agente
 
 ## Registro
@@ -66,3 +72,4 @@
 - 2026-12-10: Fase 6 implementada (`atualizar`, `agendar`, `ocultar`, pacote 0.1.0, job `pacote` na CI, guia de uso); testes e ruff limpos. Prova de instalação limpa e CI do job `pacote` ainda pendentes.
 - 2026-12-10: Revisão da Fase 6: a linha do `schtasks` impressa pelo `agendar` quebrava quando colada no PowerShell (o `\"` é escape do cmd) e tinha limite de 261 caracteres; trocada por `Register-ScheduledTask` com literais em aspas simples e `pythonw.exe`, conferida montando os objetos no PowerShell sem registrar. Sem console, cada `git` abria uma janela nova e a coleta passava de 3 min; os subprocessos agora usam `CREATE_NO_WINDOW`.
 - 2026-12-10: Fase 6 publicada; CI verde 8 de 8 (testes em 3 sistemas × 2 Pythons, mais o job `pacote` em Ubuntu e Windows).
+- 2026-12-10: Fase 7 implementada (`lampiao bandeja`, extra `desktop`); 236 testes passando, ruff limpo. O ícone real (`pystray`) não foi aberto em nenhuma máquina: só as funções puras e o desenho foram testados.
